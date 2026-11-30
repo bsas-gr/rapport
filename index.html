@@ -111,7 +111,8 @@ table.team td{padding:6px 10px;text-align:left}table.team th{text-align:left;pad
 .z{color:var(--mute);font-size:13px}
 .auth{max-width:440px;display:grid;gap:12px;margin:8px 0}.auth h2{font-size:24px}.auth .sub{margin:0}
 .links{margin:0;font-size:14px;color:var(--mute)}.lnk{background:none;border:0;padding:6px 0;color:var(--ink);text-decoration:underline;cursor:pointer;font:inherit;min-height:36px}
-.okmsg{color:var(--ok);font-size:14px;margin:0}.auth .warn:empty,.auth .okmsg:empty{display:none}
+.okmsg{color:var(--ok);font-size:14px;margin:0}
+.show{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute);min-height:32px;cursor:pointer}.show input{width:18px;height:18px;margin:0}.auth .warn:empty,.auth .okmsg:empty{display:none}
 .me .who{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 @media(max-width:760px){.duo{grid-template-columns:minmax(0,1fr)}.evr{grid-template-columns:minmax(0,1fr)}.phr{grid-template-columns:minmax(0,1fr)}.phr b{padding-top:0}.patho .row{grid-template-columns:minmax(0,120px) minmax(0,1fr) 40px;font-size:13px}th.rl{min-width:120px;max-width:150px}}
 @media(prefers-reduced-motion:no-preference){.prog i,.patho .tr i{transition:width .4s ease}}
@@ -402,10 +403,10 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&db)fetchM
 function renderAuth(){
   $('#tabs').innerHTML='';$('#me').innerHTML='';meHTML='';const ml=$('#mlab');if(ml)ml.hidden=true;
   const F={
-   login:`<h2>Connexion</h2><p class="sub">Accès réservé aux personnels des CSA de la Garde Républicaine.</p><label class="fld">Adresse e-mail<input id="ae" type="email" autocomplete="email" required></label><label class="fld">Mot de passe<input id="ap" type="password" autocomplete="current-password" required></label><button class="btn">Se connecter</button><p class="links"><button type="button" class="lnk" data-m="signup">Créer un compte</button> · <button type="button" class="lnk" data-m="forgot">Mot de passe oublié</button></p>`,
-   signup:`<h2>Créer un compte</h2><p class="sub">Après l’inscription, confirmez votre adresse avec le lien reçu par e-mail, puis connectez-vous ici.</p><label class="fld">Grade et nom<input id="an" autocomplete="name" required placeholder="ex. Adjudant KONÉ Awa"></label><label class="fld">Adresse e-mail<input id="ae" type="email" autocomplete="email" required></label><label class="fld">Mot de passe (8 caractères minimum)<input id="ap" type="password" autocomplete="new-password" minlength="8" required></label><label class="fld">Confirmer le mot de passe<input id="ap2" type="password" autocomplete="new-password" minlength="8" required></label><button class="btn">Créer mon compte</button><p class="links"><button type="button" class="lnk" data-m="login">J’ai déjà un compte</button></p>`,
+   login:`<h2>Connexion</h2><p class="sub">Accès réservé aux personnels des CSA de la Garde Républicaine.</p><label class="fld">Adresse e-mail<input id="ae" type="email" autocomplete="email" required></label><label class="fld">Mot de passe<input id="ap" type="password" data-pw autocomplete="current-password" required></label><label class="show"><input type="checkbox" class="showpw"> Afficher le mot de passe</label><button class="btn">Se connecter</button><p class="links"><button type="button" class="lnk" data-m="signup">Créer un compte</button> · <button type="button" class="lnk" data-m="forgot">Mot de passe oublié</button></p>`,
+   signup:`<h2>Créer un compte</h2><p class="sub">Après l’inscription, confirmez votre adresse avec le lien reçu par e-mail, puis connectez-vous ici.</p><label class="fld">Grade et nom<input id="an" autocomplete="name" required placeholder="ex. Adjudant KONÉ Awa"></label><label class="fld">Adresse e-mail<input id="ae" type="email" autocomplete="email" required></label><label class="fld">Mot de passe (8 caractères minimum)<input id="ap" type="password" data-pw autocomplete="new-password" minlength="8" required></label><label class="fld">Confirmer le mot de passe<input id="ap2" type="password" data-pw autocomplete="new-password" minlength="8" required></label><label class="show"><input type="checkbox" class="showpw"> Afficher les mots de passe</label><button class="btn">Créer mon compte</button><p class="links"><button type="button" class="lnk" data-m="login">J’ai déjà un compte</button></p>`,
    forgot:`<h2>Mot de passe oublié</h2><p class="sub">Vous recevrez un lien par e-mail pour choisir un nouveau mot de passe.</p><label class="fld">Adresse e-mail<input id="ae" type="email" autocomplete="email" required></label><button class="btn">Envoyer le lien</button><p class="links"><button type="button" class="lnk" data-m="login">Retour à la connexion</button></p>`,
-   reset:`<h2>Nouveau mot de passe</h2><label class="fld">Nouveau mot de passe (8 caractères minimum)<input id="ap" type="password" autocomplete="new-password" minlength="8" required></label><button class="btn">Enregistrer</button>`};
+   reset:`<h2>Nouveau mot de passe</h2><label class="fld">Nouveau mot de passe (8 caractères minimum)<input id="ap" type="password" data-pw autocomplete="new-password" minlength="8" required></label><label class="show"><input type="checkbox" class="showpw"> Afficher le mot de passe</label><button class="btn">Enregistrer</button>`};
   $('#sheet').innerHTML=`<form class="auth" id="auth">${F[authMode]}<p class="${/^Compte créé|^Si un compte|^Mot de passe modifié/.test(authMsg)?'okmsg':'warn'}" id="amsg" role="status">${esc(authMsg)}</p></form>`;
 }
 function authErr(e){const m=(e&&e.message)||'';
@@ -465,7 +466,7 @@ document.addEventListener('submit',async e=>{
   const{error}=await sb.rpc('rm_demander',{p_nom:n,p_role:r,p_csa:c});
   if(error){if(msg)msg.textContent=errMsg(error)}else fetchMonth();
 });
-document.addEventListener('change',e=>{if(e.target.id==='jr'){const w=$('#jcw');if(w)w.hidden=e.target.value==='chef'}});
+document.addEventListener('change',e=>{if(e.target.classList&&e.target.classList.contains('showpw')){document.querySelectorAll('#auth [data-pw]').forEach(i=>i.type=e.target.checked?'text':'password');return}if(e.target.id==='jr'){const w=$('#jcw');if(w)w.hidden=e.target.value==='chef'}});
 document.addEventListener('click',async e=>{
   if(e.target.id==='jedit'){await sb.rpc('rm_annuler_demande');fetchMonth()}
   if(e.target.id==='logout'){flushAll();await sb.auth.signOut();location.hash=''}
