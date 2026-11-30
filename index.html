@@ -169,7 +169,7 @@ const SB_URL='https://wsnehnempnexzxzuklbv.supabase.co',SB_KEY='sb_publishable_F
 let sb=null,session=null,db=null,me=null,ro=false,dbReady=false,isOwn=false,lock=true,myProf=null,recovery=false;
 const dl={save:async({filename,data})=>{const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return{status:'saved'}}};
 let mois,view='plateau',docs={},pend={},inflight={},saving={},timers={},chan=null,loadTimer=null,pollT=null,fetchT=null,names={},saveState={},refusMsg={};
-let cfg={},cfgLoaded=false,dem={},synth={},boxFor=null,boxErr='',meHTML='',authMode='login',authMsg='';
+let cfg={},cfgLoaded=false,dem={},synth={},boxFor=null,boxErr='',meHTML='',authMode='login',authMsg='',authNeedMfa=false;
 const VIEWS=['plateau','treichville','yamoussoukro','synthese','equipe'];
 let routed=VIEWS.includes(location.hash.slice(1));
 const ROLES={saisie:'Agent de saisie',mc:'Médecin-chef',col:'Chargé de la collecte (Bureau Santé)',chef:'Chef Bureau Santé'};
@@ -197,6 +197,7 @@ function who(id){if(!id)return'';if(id===me)return'vous';return names[id]||'un m
 
 /* ---------- navigation ---------- */
 function tabs(){
+  if(recovery){$('#tabs').innerHTML='';return}
   const st=c=>{const s=stat(c);if(s==='brouillon')return docs[c]&&docs[c].maj?'p':'';return SL[s][1]};
   const nd=Object.keys(dem).length;
   $('#tabs').innerHTML=CSAS.map(c=>`<a href="#${c.h}" ${view===c.h?'aria-current="page"':''}>${c.n}<span class="dot ${st(c.k)}" aria-hidden="true"></span></a>`).join('')+`<a href="#synthese" ${view==='synthese'?'aria-current="page"':''}>Synthèse GR</a>`+(isOwn?`<a href="#equipe" ${view==='equipe'?'aria-current="page"':''}>Équipe${nd?` <span class="cnt">${nd}</span>`:''}</a>`:'');
@@ -244,6 +245,7 @@ function why(c){
   return'';
 }
 function render(){
+  if(recovery){renderAuth();return}
   if(!db){if(sb&&!session)renderAuth();return}
   if(view==='synthese'){formKey='';renderSynth();return}
   if(view==='equipe'){formKey='';renderTeam();return}
@@ -406,7 +408,7 @@ function renderAuth(){
    login:`<h2>Connexion</h2><p class="sub">Accès réservé aux personnels des CSA de la Garde Républicaine.</p><label class="fld">Adresse e-mail<input id="ae" type="email" autocomplete="email" required></label><label class="fld">Mot de passe<input id="ap" type="password" data-pw autocomplete="current-password" required></label><label class="show"><input type="checkbox" class="showpw"> Afficher le mot de passe</label><button class="btn">Se connecter</button><p class="links"><button type="button" class="lnk" data-m="signup">Créer un compte</button> · <button type="button" class="lnk" data-m="forgot">Mot de passe oublié</button></p>`,
    signup:`<h2>Créer un compte</h2><p class="sub">Après l’inscription, confirmez votre adresse avec le lien reçu par e-mail, puis connectez-vous ici.</p><label class="fld">Grade et nom<input id="an" autocomplete="name" required placeholder="ex. Adjudant KONÉ Awa"></label><label class="fld">Adresse e-mail<input id="ae" type="email" autocomplete="email" required></label><label class="fld">Mot de passe (8 caractères minimum)<input id="ap" type="password" data-pw autocomplete="new-password" minlength="8" required></label><label class="fld">Confirmer le mot de passe<input id="ap2" type="password" data-pw autocomplete="new-password" minlength="8" required></label><label class="show"><input type="checkbox" class="showpw"> Afficher les mots de passe</label><button class="btn">Créer mon compte</button><p class="links"><button type="button" class="lnk" data-m="login">J’ai déjà un compte</button></p>`,
    forgot:`<h2>Mot de passe oublié</h2><p class="sub">Vous recevrez un lien par e-mail pour choisir un nouveau mot de passe.</p><label class="fld">Adresse e-mail<input id="ae" type="email" autocomplete="email" required></label><button class="btn">Envoyer le lien</button><p class="links"><button type="button" class="lnk" data-m="login">Retour à la connexion</button></p>`,
-   reset:`<h2>Nouveau mot de passe</h2><label class="fld">Nouveau mot de passe (8 caractères minimum)<input id="ap" type="password" data-pw autocomplete="new-password" minlength="8" required></label><label class="show"><input type="checkbox" class="showpw"> Afficher le mot de passe</label><button class="btn">Enregistrer</button>`};
+   reset:`<h2>Nouveau mot de passe</h2><p class="sub">Choisissez votre nouveau mot de passe pour terminer la réinitialisation.</p><label class="fld">Nouveau mot de passe (8 caractères minimum)<input id="ap" type="password" data-pw autocomplete="new-password" minlength="8" required></label><label class="show"><input type="checkbox" class="showpw"> Afficher le mot de passe</label>${authNeedMfa?'<label class="fld">Code à 6 chiffres de votre application d’authentification<input id="mfa" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>':''}<button class="btn">Enregistrer</button>`};
   $('#sheet').innerHTML=`<form class="auth" id="auth">${F[authMode]}<p class="${/^Compte créé|^Si un compte|^Mot de passe modifié/.test(authMsg)?'okmsg':'warn'}" id="amsg" role="status">${esc(authMsg)}</p></form>`;
 }
 function authErr(e){const m=(e&&e.message)||'';
@@ -415,6 +417,7 @@ function authErr(e){const m=(e&&e.message)||'';
   if(/Signups not allowed|signup is disabled/i.test(m))return'Les inscriptions sont fermées : contactez le Bureau Santé.';
   if(/rate limit|too many/i.test(m))return'Trop de demandes en peu de temps : réessayez dans une heure.';
   if(/already registered|already exists/i.test(m))return'Un compte existe déjà avec cette adresse : connectez-vous avec votre mot de passe habituel.';
+  if(/different from the old/i.test(m))return'Le nouveau mot de passe doit être différent de l’ancien.';
   if(/Password should|weak/i.test(m))return'Mot de passe trop faible : 8 caractères minimum, mélangez lettres et chiffres.';
   return errMsg(e)}
 const appUrl=()=>location.origin+location.pathname;
@@ -433,13 +436,23 @@ document.addEventListener('submit',async e=>{
       authMode='login';authMsg=`Compte créé. Ouvrez le lien de confirmation envoyé à ${email} (pensez aux courriers indésirables), puis connectez-vous ici. Si cette adresse avait déjà un compte, connectez-vous directement avec votre mot de passe habituel.`;renderAuth();
     }
     else if(authMode==='forgot'){const{error}=await sb.auth.resetPasswordForEmail(v('ae'),{redirectTo:appUrl()});if(error)setMsg(authErr(error));else setMsg('Si un compte existe pour cette adresse, un lien vient d’être envoyé par e-mail.')}
-    else if(authMode==='reset'){const{error}=await sb.auth.updateUser({password:$('#ap').value});if(error){setMsg(authErr(error));return}recovery=false;authMode='login';authMsg='';const{data}=await sb.auth.getSession();applySession(data.session)}
+    else if(authMode==='reset'){
+      const pw=$('#ap').value;
+      if(authNeedMfa){const code=v('mfa').replace(/\s/g,'');if(!/^\d{6}$/.test(code)){setMsg('Saisissez le code à 6 chiffres de votre application d’authentification.');return}
+        const{data:f,error:fe}=await sb.auth.mfa.listFactors();const fac=f&&([...(f.totp||[]),...(f.phone||[]),...(f.all||[])].find(x=>x.status==='verified'));
+        if(fe||!fac){setMsg('Double authentification introuvable pour ce compte.');return}
+        const{error:ve}=await sb.auth.mfa.challengeAndVerify({factorId:fac.id,code});if(ve){setMsg('Code incorrect ou expiré : réessayez avec le code affiché maintenant.');return}}
+      const{error}=await sb.auth.updateUser({password:pw});
+      if(error){if(/aal2|insufficient_aal|mfa/i.test((error.code||'')+' '+(error.message||''))&&!authNeedMfa){authNeedMfa=true;renderAuth();$('#ap').value=pw;$('#mfa')?.focus();setMsg('Votre compte est protégé par la double authentification : saisissez le code de votre application, puis cliquez à nouveau sur Enregistrer.');return}setMsg(authErr(error));return}
+      recovery=false;authNeedMfa=false;authMode='login';authMsg='';try{history.replaceState(null,'',location.pathname)}catch(x){}
+      const{data}=await sb.auth.getSession();me=null;db=null;applySession(data.session);
+    }
   }catch(x){setMsg(errMsg(x))}
   finally{if(b)b.disabled=false}
 });
 document.addEventListener('click',e=>{const m=e.target.closest('[data-m]');if(m&&$('#auth')){authMode=m.dataset.m;authMsg='';renderAuth();$('#ae')?.focus()}});
 function applySession(s){
-  if(recovery)return;
+  if(recovery){session=s;return}
   const uid=s&&s.user&&s.user.id;
   if(uid&&uid===me&&db){session=s;return}
   session=s;
@@ -451,6 +464,7 @@ function applySession(s){
 /* ---------- mon rôle / demande ---------- */
 function renderMe(){
   const el=$('#me');if(!el)return;let h='';
+  if(recovery){meHTML='';el.innerHTML='';return}
   if(db&&me){
     const r=mine(),nmMe=esc((myProf&&myProf.nom)||(session&&session.user.email)||'');
     const out=`<button type="button" class="btn ghost sm" id="logout">Se déconnecter</button>`;
@@ -652,6 +666,7 @@ async function exportDocx(){
 /* ---------- démarrage ---------- */
 (async()=>{
   if(!window.supabase){$('#sheet').innerHTML='<div class="note">Impossible de charger l’application : vérifiez la connexion internet puis rechargez la page.</div>';return}
+  if(/type=recovery/.test(location.hash)){recovery=true;authMode='reset';renderAuth()}
   sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
   sb.auth.onAuthStateChange((ev,s)=>{if(ev==='PASSWORD_RECOVERY'){recovery=true;session=s;authMode='reset';authMsg='';renderAuth();return}setTimeout(()=>applySession(s),0)});
   try{const{data}=await sb.auth.getSession();if(!recovery)applySession(data.session)}catch(e){renderAuth()}
