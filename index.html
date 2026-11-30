@@ -169,7 +169,7 @@ const SB_URL='https://wsnehnempnexzxzuklbv.supabase.co',SB_KEY='sb_publishable_F
 let sb=null,session=null,db=null,me=null,ro=false,dbReady=false,isOwn=false,lock=true,myProf=null,recovery=false;
 const dl={save:async({filename,data})=>{const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return{status:'saved'}}};
 let mois,view='plateau',docs={},pend={},inflight={},saving={},timers={},chan=null,loadTimer=null,pollT=null,fetchT=null,names={},saveState={},refusMsg={};
-let cfg={},cfgLoaded=false,dem={},synth={},boxFor=null,boxErr='',meHTML='',authMode='login',authMsg='',authNeedMfa=false;
+let cfg={},cfgLoaded=false,dem={},synth={},boxFor=null,boxErr='',meHTML='',authMode='login',authMsg='',authNeedMfa=false,rev={},autoJoin=false;
 const VIEWS=['plateau','treichville','yamoussoukro','synthese','equipe'];
 let routed=VIEWS.includes(location.hash.slice(1));
 const ROLES={saisie:'Agent de saisie',mc:'Médecin-chef',col:'Chargé de la collecte (Bureau Santé)',chef:'Chef Bureau Santé'};
@@ -375,13 +375,15 @@ let fetching=false,refetch=false;
 async function fetchMonth(){
   if(!db)return;if(fetching){refetch=true;return}fetching=true;const m=mois;
   try{
-    const [R,S,P]=await Promise.all([sb.from('rm_rapports').select('*').eq('mois',m),sb.from('rm_syntheses').select('*').eq('mois',m).maybeSingle(),sb.from('rm_profils').select('id,nom,role,csa,admin,approuve,demande_role,demande_csa,demande_le')]);
+    const [R,S,P]=await Promise.all([sb.from('rm_rapports').select('*').eq('mois',m),sb.from('rm_syntheses').select('*').eq('mois',m).maybeSingle(),sb.from('rm_profils').select('id,nom,role,csa,admin,approuve,revoque,demande_role,demande_csa,demande_le')]);
     if(R.error||P.error)throw(R.error||P.error);
     if(m!==mois)return;
     const nd={};(R.data||[]).forEach(r=>nd[r.csa]=rowToDoc(r));docs=nd;
     const s=S.data;synth=s?{statut:s.statut,le:s.le,par:s.par,valides:s.valides,recu:s.recu_le?{le:s.recu_le,par:s.recu_par}:null}:{};
-    cfg={};dem={};names={};myProf=null;
-    (P.data||[]).forEach(p=>{names[p.id]=p.nom||'';if(p.approuve&&p.role)cfg[p.id]={r:p.role,c:p.csa||''};if(p.demande_role)dem[p.id]={r:p.demande_role,c:p.demande_csa||'',le:p.demande_le};if(p.id===me)myProf=p});
+    cfg={};dem={};names={};rev={};myProf=null;
+    (P.data||[]).forEach(p=>{names[p.id]=p.nom||'';if(p.approuve&&p.role)cfg[p.id]={r:p.role,c:p.csa||''};if(p.demande_role)dem[p.id]={r:p.demande_role,c:p.demande_csa||'',le:p.demande_le};if(p.revoque)rev[p.id]={r:p.role,c:p.csa||''};if(p.id===me)myProf=p});
+    const md=(session&&session.user&&session.user.user_metadata)||{};
+    if(!autoJoin&&!myProf&&md.fonction){autoJoin=true;const{error:je}=await sb.rpc('rm_demander',{p_nom:md.nom||'',p_role:md.fonction,p_csa:md.fonction==='chef'?null:(md.csa||null)});if(!je){refetch=true;return}}
     const wasOwn=isOwn;isOwn=!!(myProf&&myProf.admin);cfgLoaded=true;dbReady=true;clearTimeout(loadTimer);
     if(!routed&&mine()){routed=true;const r=mine();if(r.r==='saisie'||r.r==='mc'){const c=CSAS.find(x=>x.k===r.c);if(c&&location.hash.slice(1)!==c.h)location.hash=c.h}else if(r.r==='chef'&&location.hash!=='#synthese')location.hash='synthese'}
     if(!wasOwn&&isOwn&&location.hash==='#equipe'){route();renderMe();return}
@@ -406,7 +408,7 @@ function renderAuth(){
   $('#tabs').innerHTML='';$('#me').innerHTML='';meHTML='';const ml=$('#mlab');if(ml)ml.hidden=true;
   const F={
    login:`<h2>Connexion</h2><p class="sub">Accès réservé aux personnels des CSA de la Garde Républicaine.</p><label class="fld">Adresse e-mail<input id="ae" type="email" autocomplete="email" required></label><label class="fld">Mot de passe<input id="ap" type="password" data-pw autocomplete="current-password" required></label><label class="show"><input type="checkbox" class="showpw"> Afficher le mot de passe</label><button class="btn">Se connecter</button><p class="links"><button type="button" class="lnk" data-m="signup">Créer un compte</button> · <button type="button" class="lnk" data-m="forgot">Mot de passe oublié</button></p>`,
-   signup:`<h2>Créer un compte</h2><p class="sub">Après l’inscription, confirmez votre adresse avec le lien reçu par e-mail, puis connectez-vous ici.</p><label class="fld">Grade et nom<input id="an" autocomplete="name" required placeholder="ex. Adjudant KONÉ Awa"></label><label class="fld">Adresse e-mail<input id="ae" type="email" autocomplete="email" required></label><label class="fld">Mot de passe (8 caractères minimum)<input id="ap" type="password" data-pw autocomplete="new-password" minlength="8" required></label><label class="fld">Confirmer le mot de passe<input id="ap2" type="password" data-pw autocomplete="new-password" minlength="8" required></label><label class="show"><input type="checkbox" class="showpw"> Afficher les mots de passe</label><button class="btn">Créer mon compte</button><p class="links"><button type="button" class="lnk" data-m="login">J’ai déjà un compte</button></p>`,
+   signup:`<h2>Créer un compte</h2><p class="sub">Agents de saisie : accès immédiat après inscription.</p><label class="fld">Grade et nom<input id="an" autocomplete="name" required placeholder="ex. Adjudant KONÉ Awa"></label><label class="fld">Fonction<select id="af"><option value="saisie">Agent de saisie (infirmier major / infirmier)</option><option value="mc">Médecin-chef</option><option value="chef">Chef Bureau Santé</option></select></label><label class="fld" id="acw">Centre<select id="ac">${CSAS.map(c=>`<option value="${c.k}">CSA ${c.n}</option>`).join('')}</select></label><label class="fld">Adresse e-mail<input id="ae" type="email" autocomplete="email" required></label><label class="fld">Mot de passe (8 caractères minimum)<input id="ap" type="password" data-pw autocomplete="new-password" minlength="8" required></label><label class="fld">Confirmer le mot de passe<input id="ap2" type="password" data-pw autocomplete="new-password" minlength="8" required></label><label class="show"><input type="checkbox" class="showpw"> Afficher les mots de passe</label><button class="btn">Créer mon compte</button><p class="links"><button type="button" class="lnk" data-m="login">J’ai déjà un compte</button></p>`,
    forgot:`<h2>Mot de passe oublié</h2><p class="sub">Vous recevrez un lien par e-mail pour choisir un nouveau mot de passe.</p><label class="fld">Adresse e-mail<input id="ae" type="email" autocomplete="email" required></label><button class="btn">Envoyer le lien</button><p class="links"><button type="button" class="lnk" data-m="login">Retour à la connexion</button></p>`,
    reset:`<h2>Nouveau mot de passe</h2><p class="sub">Choisissez votre nouveau mot de passe pour terminer la réinitialisation.</p><label class="fld">Nouveau mot de passe (8 caractères minimum)<input id="ap" type="password" data-pw autocomplete="new-password" minlength="8" required></label><label class="show"><input type="checkbox" class="showpw"> Afficher le mot de passe</label>${authNeedMfa?'<label class="fld">Code à 6 chiffres de votre application d’authentification<input id="mfa" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>':''}<button class="btn">Enregistrer</button>`};
   $('#sheet').innerHTML=`<form class="auth" id="auth">${F[authMode]}<p class="${/^Compte créé|^Si un compte|^Mot de passe modifié/.test(authMsg)?'okmsg':'warn'}" id="amsg" role="status">${esc(authMsg)}</p></form>`;
@@ -430,7 +432,7 @@ document.addEventListener('submit',async e=>{
     else if(authMode==='signup'){
       if($('#ap').value!==$('#ap2').value){setMsg('Les deux mots de passe ne correspondent pas.');return}
       if(v('an').length<3){setMsg('Indiquez votre grade et votre nom.');return}
-      const email=v('ae');const{data,error}=await sb.auth.signUp({email,password:$('#ap').value,options:{data:{nom:v('an')},emailRedirectTo:appUrl()}});
+      const email=v('ae'),fn=$('#af').value,ce=fn==='chef'?null:$('#ac').value;const{data,error}=await sb.auth.signUp({email,password:$('#ap').value,options:{data:{nom:v('an'),fonction:fn,csa:ce},emailRedirectTo:appUrl()}});
       if(error){setMsg(authErr(error));return}
       if(data.session){authMsg='';return}
       authMode='login';authMsg=`Compte créé. Ouvrez le lien de confirmation envoyé à ${email} (pensez aux courriers indésirables), puis connectez-vous ici. Si cette adresse avait déjà un compte, connectez-vous directement avec votre mot de passe habituel.`;renderAuth();
@@ -470,7 +472,7 @@ function renderMe(){
     const out=`<button type="button" class="btn ghost sm" id="logout">Se déconnecter</button>`;
     if(r||isOwn)h=`<div class="who"><span>Connecté : <b>${nmMe}</b> — ${isOwn?esc(ROLES.col):''}${r?`${isOwn?' · ':''}${esc(ROLES[r.r]||r.r)}${r.c?' CSA '+esc(csaName(r.c)):''}`:''}</span>${out}</div>`;
     else if(dem[me])h=`<div class="note">Demande envoyée le ${esc(fdt(dem[me].le))} : <b>${esc(ROLES[dem[me].r]||'')}${dem[me].c?` — CSA ${esc(csaName(dem[me].c))}`:''}</b>. En attente de validation par le Bureau Santé. <button type="button" class="btn ghost sm" id="jedit">Modifier</button> ${out}</div>`;
-    else if(cfgLoaded)h=`<form class="join" id="join"><b>Bienvenue. Indiquez votre fonction : le Bureau Santé validera votre accès.</b><label class="fld">Grade et nom<input id="jn" required autocomplete="name" value="${esc((myProf&&myProf.nom)||(session&&session.user.user_metadata&&session.user.user_metadata.nom)||'')}"></label><label class="fld">Fonction<select id="jr"><option value="saisie">Agent de saisie (infirmier major / infirmier)</option><option value="mc">Médecin-chef</option><option value="chef">Chef Bureau Santé</option></select></label><label class="fld" id="jcw">Centre<select id="jc">${CSAS.map(c=>`<option value="${c.k}">CSA ${c.n}</option>`).join('')}</select></label><button class="btn">Envoyer ma demande</button>${out}<p class="warn" id="jmsg" role="status"></p></form>`;
+    else if(cfgLoaded)h=`<form class="join" id="join"><b>${myProf&&myProf.revoque?'Votre accès a été retiré par le Bureau Santé. Vous pouvez envoyer une nouvelle demande.':'Bienvenue. Indiquez votre fonction et votre centre.'}</b><span class="z" style="flex-basis:100%">Agent de saisie : accès immédiat. Médecin-chef et Chef Bureau Santé : accès activé par le Bureau Santé.</span><label class="fld">Grade et nom<input id="jn" required autocomplete="name" value="${esc((myProf&&myProf.nom)||(session&&session.user.user_metadata&&session.user.user_metadata.nom)||'')}"></label><label class="fld">Fonction<select id="jr"><option value="saisie">Agent de saisie (infirmier major / infirmier)</option><option value="mc">Médecin-chef</option><option value="chef">Chef Bureau Santé</option></select></label><label class="fld" id="jcw">Centre<select id="jc">${CSAS.map(c=>`<option value="${c.k}">CSA ${c.n}</option>`).join('')}</select></label><button class="btn">Valider</button>${out}<p class="warn" id="jmsg" role="status"></p></form>`;
   }
   if(h!==meHTML){meHTML=h;el.innerHTML=h}
 }
@@ -480,7 +482,7 @@ document.addEventListener('submit',async e=>{
   const{error}=await sb.rpc('rm_demander',{p_nom:n,p_role:r,p_csa:c});
   if(error){if(msg)msg.textContent=errMsg(error)}else fetchMonth();
 });
-document.addEventListener('change',e=>{if(e.target.classList&&e.target.classList.contains('showpw')){document.querySelectorAll('#auth [data-pw]').forEach(i=>i.type=e.target.checked?'text':'password');return}if(e.target.id==='jr'){const w=$('#jcw');if(w)w.hidden=e.target.value==='chef'}});
+document.addEventListener('change',e=>{if(e.target.id==='af'){const w=$('#acw');if(w)w.hidden=e.target.value==='chef';return}if(e.target.classList&&e.target.classList.contains('showpw')){document.querySelectorAll('#auth [data-pw]').forEach(i=>i.type=e.target.checked?'text':'password');return}if(e.target.id==='jr'){const w=$('#jcw');if(w)w.hidden=e.target.value==='chef'}});
 document.addEventListener('click',async e=>{
   if(e.target.id==='jedit'){await sb.rpc('rm_annuler_demande');fetchMonth()}
   if(e.target.id==='logout'){flushAll();await sb.auth.signOut();location.hash=''}
@@ -493,9 +495,10 @@ function renderTeam(){
   const D=Object.entries(dem),T=Object.entries(cfg).sort((a,b)=>(a[1].c||'').localeCompare(b[1].c||'')||a[1].r.localeCompare(b[1].r));
   $('#sheet').innerHTML=`<div class="bar"><div><h2>Équipe et circuit de validation</h2><div class="state">Vous seul (administrateur) pouvez attribuer les rôles. Ces règles sont aussi appliquées par la base de données.</div></div></div>
   <ol class="flow"><li><b>Agent de saisie</b> (infirmier major ou infirmier) remplit les tableaux de son centre, puis <i>soumet au Médecin-chef</i>.</li><li><b>Médecin-chef</b> vérifie, corrige au besoin ou renvoie, puis <i>valide et transmet au Bureau Santé</i>.</li><li><b>Chargé de la collecte</b> (vous) suit la synthèse, renvoie un rapport si besoin, puis <i>transmet la synthèse au Chef Bureau Santé</i>.</li><li><b>Chef Bureau Santé</b> consulte la synthèse et <i>accuse réception</i>.</li></ol>
-  <div class="note">Pour ajouter quelqu’un : envoyez-lui le lien de cette page. Il clique sur « Créer un compte », confirme son adresse e-mail, se connecte et choisit sa fonction. Sa demande apparaît ci-dessous.</div>
+  <div class="note">Les <b>agents de saisie</b> ont accès dès leur inscription : vous n’avez rien à valider. Vous pouvez <b>retirer</b> un accès à tout moment ; la personne ne pourra plus saisir, même en se réinscrivant. Seules les demandes de <b>Médecin-chef</b> et de <b>Chef Bureau Santé</b> apparaissent ci-dessous pour validation.</div>
   <section class="tb"><div class="cap"><span class="no">Demandes</span><h2>En attente (${D.length})</h2></div>${D.length?`<div class="scroll"><table class="team"><thead><tr><th>Personne</th><th>Fonction demandée</th><th>Centre</th><th>Reçue le</th><th></th></tr></thead><tbody>${D.map(([id,d])=>`<tr><td>${esc(names[id]||'Nom non renseigné')}</td><td>${esc(ROLES[d.r]||d.r)}</td><td>${d.c?'CSA '+esc(csaName(d.c)):'—'}</td><td>${esc(fdt(d.le))}</td><td class="acts"><button class="btn sm" data-ap="${esc(id)}">Approuver</button><button class="btn ghost sm" data-rf="${esc(id)}">Refuser</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Aucune demande en attente.</p>'}</section>
   <section class="tb"><div class="cap"><span class="no">Équipe</span><h2>Rôles attribués (${T.length})</h2></div>${T.length?`<div class="scroll"><table class="team"><thead><tr><th>Personne</th><th>Rôle</th><th>Centre</th><th></th></tr></thead><tbody>${T.map(([id,r])=>`<tr><td>${esc(names[id]||'Nom non renseigné')}${id===me?' (vous)':''}</td><td>${roleSel(id,r)}</td><td>${csaSel(id,r)}</td><td>${id===me?'':`<button class="btn ghost sm" data-rm="${esc(id)}">Retirer</button>`}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Aucun rôle attribué pour le moment.</p>'}</section>
+  ${Object.keys(rev).length?`<section class="tb"><div class="cap"><span class="no">Retirés</span><h2>Accès retirés (${Object.keys(rev).length})</h2></div><div class="scroll"><table class="team"><thead><tr><th>Personne</th><th>Ancien rôle</th><th>Centre</th><th></th></tr></thead><tbody>${Object.entries(rev).map(([id,r])=>`<tr><td>${esc(names[id]||'Nom non renseigné')}</td><td>${esc(ROLES[r.r]||'—')}</td><td>${r.c?'CSA '+esc(csaName(r.c)):'—'}</td><td>${r.r?`<button class="btn ghost sm" data-rt="${esc(id)}">Rétablir</button>`:''}</td></tr>`).join('')}</tbody></table></div></section>`:''}
   <p class="warn" id="teamw" role="status"></p>`;
 }
 async function teamCall(id,action,role,csa){const{error}=await sb.rpc('rm_equipe',{p_id:id,p_action:action,p_role:role||null,p_csa:csa||null});const w=$('#teamw');if(error){if(w)w.textContent=errMsg(error)}else{if(w)w.textContent='';fetchMonth()}}
@@ -503,6 +506,7 @@ function teamClick(b){
   if(b.dataset.ap)teamCall(b.dataset.ap,'approuver');
   if(b.dataset.rf)teamCall(b.dataset.rf,'refuser');
   if(b.dataset.rm)teamCall(b.dataset.rm,'retirer');
+  if(b.dataset.rt)teamCall(b.dataset.rt,'retablir');
 }
 sheet.addEventListener('change',e=>{
   if(view!=='equipe')return;const el=e.target;
