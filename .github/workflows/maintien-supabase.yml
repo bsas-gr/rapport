@@ -12,11 +12,13 @@ jobs:
     steps:
       - name: Interroger la base
         run: |
-          curl -fsS -X POST "https://wsnehnempnexzxzuklbv.supabase.co/rest/v1/rpc/rm_ping" \
+          curl -fsS --retry 3 --retry-delay 20 -X POST "https://wsnehnempnexzxzuklbv.supabase.co/rest/v1/rpc/rm_ping" \
             -H "apikey: sb_publishable_FKlt6IevUM0nceNw13qiMA_OxMponku" \
             -H "Content-Type: application/json" -d '{}'
       - uses: actions/checkout@v4
+        continue-on-error: true
       - name: Battement mensuel du dépôt (GitHub désactive les tâches planifiées après 60 jours sans activité)
+        continue-on-error: true
         run: |
           if [ "$(date -u +%d)" = "01" ] && [ "$(date -u +%H)" -lt 6 ]; then
             date -u +%Y-%m-%dT%H:%MZ > .maintien
