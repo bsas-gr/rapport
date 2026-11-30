@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rapport mensuel CSA-GR</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bureau santé militaire — sobre, exact, administratif
+   IDEA: le registre papier du rapport mensuel, réglé comme le formulaire officiel
+   PICTURE: en saisie, la grille elle-même ; en synthèse, les pathologies empilées par CSA
+   COLOUR and TYPE: pierre, noir, brique ; Schibsted Grotesk
+   LAYOUT: bandeau mois + onglets CSA, puis tableaux numérotés 1 à 8 comme le rapport */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#211e1b);--ink:light-dark(#141210,#ece8e2);--mute:light-dark(#5d574f,#a39c92);--line:light-dark(#d6d1c9,#3a3530);--head:light-dark(#f3f1ed,#2a2622);--brick:light-dark(#c8371e,#e8603f);--ok:light-dark(#2f6b3a,#7cc489);--c1:light-dark(#c8371e,#e8603f);--c2:light-dark(#141210,#ece8e2);--c3:light-dark(#9a9187,#7d756c);--amb:light-dark(#9a5b00,#e0a83a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,36px) max(4vw,14px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
+h2{font-size:22px;line-height:1.15;margin:0 0 4px;font-weight:700}
+.sub{color:var(--mute);margin:6px 0 0;font-size:15px}
+.top{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end;justify-content:space-between}
+label.m{display:grid;gap:4px;font-size:13px;color:var(--mute);font-weight:600}
+input,textarea,button,select{font:inherit;color:inherit}
+input[type=month]{font-size:16px;padding:9px 10px;border:1.5px solid var(--ink);background:var(--panel);border-radius:0;min-height:44px}
+nav.tabs{display:flex;gap:0;overflow-x:auto;border-bottom:2px solid var(--ink);margin-top:20px}
+nav.tabs a{flex:none;padding:12px 18px;text-decoration:none;color:var(--ink);font-weight:600;border:2px solid transparent;border-bottom:0;margin-bottom:-2px;white-space:nowrap}
+nav.tabs a[aria-current=page]{background:var(--panel);border-color:var(--ink)}
+nav.tabs a .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:8px;background:var(--line);vertical-align:middle}
+nav.tabs a .dot.p{background:var(--mute)}nav.tabs a .dot.t{background:var(--ok)}nav.tabs a .dot.s{background:var(--amb)}nav.tabs a .dot.r{background:var(--brick)}
+nav.tabs .cnt{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;background:var(--brick);color:#fff;font-size:12px;border-radius:10px;text-align:center}
+.sheet{background:var(--panel);border:2px solid var(--ink);border-top:0;padding:clamp(14px,2.4vw,28px)}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.state{font-size:14px;color:var(--mute)}.state b{color:var(--ink)}
+.badge{display:inline-block;font-size:13px;font-weight:700;padding:3px 9px;border:1.5px solid currentColor}
+.badge.t{color:var(--ok)}.badge.p{color:var(--mute)}.badge.v{color:var(--mute);border-style:dashed}.badge.s{color:var(--amb)}.badge.r{color:#fff;background:var(--brick);border-color:var(--brick)}
+.btn{min-height:44px;padding:9px 16px;border:2px solid var(--ink);background:var(--ink);color:var(--panel);font-weight:700;cursor:pointer;border-radius:0}
+.btn.ghost{background:transparent;color:var(--ink)}.btn.sm{min-height:38px;padding:6px 12px;font-size:14px}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+.btn[disabled]{opacity:.45;cursor:default}
+.note{background:var(--head);border-left:4px solid var(--brick);padding:10px 14px;font-size:14px;margin:12px 0}
+section.tb{padding:22px 0 6px;border-bottom:1px solid var(--line)}
+section.tb:last-child{border-bottom:0}
+.cap{display:flex;gap:12px;align-items:baseline;margin-bottom:10px}
+.cap .no{font-weight:800;color:var(--brick);font-size:14px;white-space:nowrap}
+.cap h2{font-size:18px}.cap small{color:var(--mute);font-size:13px;display:block;font-weight:500}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:13px;width:100%}
+th,td{border:1px solid var(--line);padding:0;text-align:center;vertical-align:middle}
+thead th{background:var(--head);font-weight:700;padding:6px 6px;font-size:12px;line-height:1.2}
+thead tr:first-child th{border-top:2px solid var(--ink)}
+th.rl{text-align:left;padding:6px 10px;font-weight:600;background:var(--panel);position:sticky;left:0;z-index:1;min-width:150px;max-width:220px;font-size:13px}
+tr.grp th{background:var(--head);text-align:left;padding:6px 10px;font-size:12px;letter-spacing:0;font-weight:800;position:static}
+td.tot,th.tot{background:var(--head);font-weight:800;padding:6px 8px;text-align:right;font-variant-numeric:tabular-nums;min-width:52px}
+tfoot td,tfoot th{border-top:2px solid var(--ink)}
+td input{width:100%;min-width:46px;height:40px;border:0;background:transparent;text-align:right;padding:0 8px;font-size:16px;font-variant-numeric:tabular-nums;border-radius:0}
+td input:focus{background:light-dark(#fff3ef,#3a2420)}
+td input:disabled{color:var(--mute)}
+td.n{padding:6px 8px;text-align:right;font-variant-numeric:tabular-nums}
+td.n.z{color:var(--mute)}
+.warn{color:var(--brick);font-size:13px;margin:6px 0 0}
+.ev{display:grid;gap:14px}
+.evc{border:1.5px solid var(--line);padding:12px}
+.evc h3{margin:0 0 8px;font-size:15px}
+.evr{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,3fr) auto;gap:8px;align-items:start;padding:8px 0;border-top:1px dashed var(--line)}
+.evr:first-of-type{border-top:0}
+.fld{display:grid;gap:3px;font-size:12px;color:var(--mute);font-weight:600}
+.fld input,.fld textarea{font-size:16px;padding:8px 10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:0;min-height:44px;width:100%}
+.fld textarea{resize:vertical;min-height:64px;line-height:1.4}
+.empty{color:var(--mute);font-size:14px;margin:4px 0 8px}
+.ph{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.phr{display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line);align-items:start}
+.phr b{font-size:14px;padding-top:22px}
+/* synthèse */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0;border:2px solid var(--ink);margin:14px 0 4px}
+.kpi{padding:14px 16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--panel)}
+.kpi .v{font-size:clamp(26px,3.4vw,36px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:13px;font-weight:600;margin-top:6px}
+.kpi .d{font-size:12px;color:var(--mute);margin-top:4px;font-variant-numeric:tabular-nums}
+.duo{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(16px,3vw,32px);margin-top:22px}
+.patho .row{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 44px;gap:10px;align-items:center;padding:5px 0;font-size:14px}
+.patho .tr{display:flex;height:22px;background:var(--head)}
+.patho .tr i{display:block;height:100%}
+.patho .row span:last-child{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mute);margin:6px 0 10px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+.csas{display:grid;gap:10px}
+.cs{border:1.5px solid var(--ink);padding:12px 14px;display:grid;gap:4px}
+.cs .h{display:flex;justify-content:space-between;gap:8px;align-items:center;font-weight:800}
+.cs .meta{font-size:13px;color:var(--mute)}
+.prog{height:6px;background:var(--head);margin-top:6px}.prog i{display:block;height:100%;background:var(--ink)}
+.read{font-size:14px;background:var(--head);padding:10px 14px;margin-top:10px;line-height:1.5}
+.read b{font-weight:700}
+.evlist{display:grid;gap:8px}
+.evlist div{font-size:14px;border-left:3px solid var(--line);padding:2px 0 2px 10px}
+.evlist .w{font-weight:700;font-size:12px;color:var(--mute)}
+.load{color:var(--mute);font-size:14px}
+footer{color:var(--mute);font-size:13px;padding-top:14px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.note.ok{border-left-color:var(--ok)}
+.me{margin-top:12px}.me .who{margin:0;font-size:14px;color:var(--mute)}.me .who b{color:var(--ink)}
+.join{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;background:var(--panel);border:2px solid var(--ink);padding:12px 14px}
+.join>b{flex-basis:100%;font-size:15px}
+select{font-size:16px;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:0}
+.confirm{border:2px solid var(--ink);background:var(--head);padding:14px;margin:12px 0;display:grid;gap:8px}.confirm p{margin:0;font-size:14px}
+.hist{margin:10px 0 0;font-size:14px}.hist summary{cursor:pointer;color:var(--mute);font-weight:600;min-height:32px}.hist ol{margin:6px 0 0;padding-left:20px;display:grid;gap:4px}.hist li span{font-variant-numeric:tabular-nums;color:var(--mute)}
+.flow{margin:14px 0 0;padding-left:22px;display:grid;gap:6px;font-size:15px}
+table.team td{padding:6px 10px;text-align:left}table.team th{text-align:left;padding:6px 10px}table.team select{min-height:38px}
+.qres{display:grid;gap:6px;margin-top:8px}.qr{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
+.z{color:var(--mute);font-size:13px}
+.auth{max-width:440px;display:grid;gap:12px;margin:8px 0}.auth h2{font-size:24px}.auth .sub{margin:0}
+.links{margin:0;font-size:14px;color:var(--mute)}.lnk{background:none;border:0;padding:6px 0;color:var(--ink);text-decoration:underline;cursor:pointer;font:inherit;min-height:36px}
+.okmsg{color:var(--ok);font-size:14px;margin:0}.auth .warn:empty,.auth .okmsg:empty{display:none}
+.me .who{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+@media(max-width:760px){.duo{grid-template-columns:minmax(0,1fr)}.evr{grid-template-columns:minmax(0,1fr)}.phr{grid-template-columns:minmax(0,1fr)}.phr b{padding-top:0}.patho .row{grid-template-columns:minmax(0,120px) minmax(0,1fr) 40px;font-size:13px}th.rl{min-width:120px;max-width:150px}}
+@media(prefers-reduced-motion:no-preference){.prog i,.patho .tr i{transition:width .4s ease}}
+</style></head><body>
+<header class="band" style="padding-bottom:0"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Rapport mensuel des centres de santé</h1>
+      <p class="sub">Garde Républicaine — Bureau Santé · saisie partagée Plateau, Treichville, Yamoussoukro</p>
+    </div>
+    <label class="m" for="mois" id="mlab">Mois du rapport<input type="month" id="mois"></label>
+  </div>
+  <div id="me" class="me"></div>
+  <nav class="tabs" id="tabs" aria-label="Vues"></nav>
+</div></header>
+<main class="band" style="padding-top:0"><div class="wrap">
+  <div class="sheet" id="sheet"><p class="load">Chargement…</p></div>
+  <footer>Saisies enregistrées automatiquement dans la base sécurisée du CSA-GR · accès réservé aux personnels habilités.</footer>
+</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js"></script>
+<script>
+{
+const CSAS=[{k:'PLATEAU',n:'Plateau',h:'plateau',s:'Pl'},{k:'TREICH',n:'Treichville',h:'treichville',s:'Tr'},{k:'YAKRO',n:'Yamoussoukro',h:'yamoussoukro',s:'Ya'}];
+const MOIS=['JANVIER','FÉVRIER','MARS','AVRIL','MAI','JUIN','JUILLET','AOÛT','SEPTEMBRE','OCTOBRE','NOVEMBRE','DÉCEMBRE'];
+const POP=[['Militaires',[['off','OFF'],['soff','S/OFF'],['mdr','MDR'],['edt','EDT']]],['Gendarmes',[['gend','Gend.']]],['Ayants droit FPM',[['adh','H'],['adf','F'],['ade','E']]],['Civils',[['cih','H'],['cif','F'],['cie','E']]]];
+const UNITS=[['Groupement 1',[['g1o','OFF'],['g1s','S/OFF'],['g1m','MDR']]],['Sous-groupement 1',[['s1o','OFF'],['s1s','S/OFF'],['s1m','MDR']]],['Groupement 2',[['g2o','OFF'],['g2s','S/OFF'],['g2m','MDR']]]];
+const VIH=[['Dépistés militaires',[['dmh','H'],['dmf','F']]],['Dépistés civils',[['dch','H'],['dcf','F']]],['Résultats mil. H',[['rmhn','N'],['rmhp','P']]],['Résultats mil. F',[['rmfn','N'],['rmfp','P']]],['Résultats civ. H',[['rchn','N'],['rchp','P']]],['Résultats civ. F',[['rcfn','N'],['rcfp','P']]],['Suivi',[['fa','File active'],['cv','Charge virale'],['dc','Décès VIH']]]];
+const DENT=[['Consult. militaires',[['off','OFF'],['soff','S/OFF'],['mdr','MDR']]],['Consult. civils AD',[['adh','H'],['adf','F']]],['Consult. civils NAD',[['nadh','H'],['nadf','F']]],['Trait. conservateurs',[['amal','Amalgame'],['cvi','CVI'],['comp','Composite'],['endo','Endo']]],['Trait. chirurgicaux',[['extr','Extraction'],['decap','Décapuch.']]],['Autres',[['aut','Autres soins']]]];
+const T2ROWS=[['Infectieuses',[['palu','Paludisme'],['grip','Grippe – Rhinopharyngite'],['bron','Bronchites – Pneumopathies'],['iu','Infections urinaires'],['ist','MST/IST'],['vih','VIH'],['inf','Autres infectieuses']]],['Cardio-vasculaires',[['hta','HTA'],['diab','Diabète'],['cva','Autres cardio-vasculaires']]],['Digestives',[['ugd','UGD'],['ge','Gastro-entérites'],['dig','Autres digestives']]],['Autres spécialités',[['derm','Dermatologiques'],['psy','Psychiatriques – Neurologiques'],['trau','Traumatismes'],['cdl','Pathologies cervico-dorso-lombaires'],['orl','Oto-rhino-laryngologiques'],['oph','Ophtalmologiques'],['neu','Néphrologiques – Urologiques']]],['Chirurgicales',[['app','Appendicites'],['her','Hernies'],['nch','Neurochirurgies'],['chi','Autres chirurgicales']]],['Divers',[['aut','Autres pathologies']]]];
+const T8ROWS=[['neuro','Neurologique'],['psy','Psychiatrique'],['cardio','Cardiologique'],['pleuro','Pleuro-pulmonaire'],['dig','Digestive'],['hep','Hépato-biliaire'],['nephro','Néphrologique'],['uro','Urologique'],['trauma','Traumatologique'],['rhum','Rhumatologique'],['derm','Dermatologique'],['orl','Oto-rhino-laryngologique'],['oph','Ophtalmologique']];
+const TABLES=[
+ {k:'t1',n:1,t:'Activités de routine',g:POP,rows:[[null,[['cd','Consultations dentaires'],['cm','Consultations médecine'],['rpm','Repos médicaux < 7 j'],['rpp','Repos médicaux > 7 j'],['obs','Mise en observation'],['hosp','Hospitalisations'],['evasan','EVASAN']]]],rt:'Effectif',ct:false},
+ {k:'t2',n:2,t:'Pathologies rencontrées',g:POP,rows:T2ROWS,rt:'Total',ct:true},
+ {k:'t3',n:3,t:'Cas de décès déplorés',g:UNITS,rows:[[null,[['med','Affection médicale'],['chir','Affection chirurgicale'],['trau','Post-traumatisme']]]],rt:'Total',ct:true},
+ {k:'t4',n:4,t:'Activités ponctuelles',type:'ev'},
+ {k:'t5',n:5,t:'Prise en charge VIH',g:VIH,rows:[[null,[['v','Effectifs du mois']]]],rt:false,ct:false},
+ {k:'t6',n:6,t:'Soins dentaires',g:DENT,rows:[[null,[['mil','Militaires'],['civ','Civils']]]],rt:false,ct:true},
+ {k:'t7',n:7,t:'Service pharmacie',type:'ph'},
+ {k:'t8',n:8,t:'Grands malades',s:'Patients réformés + indisponibilité médicale de plus de six mois',g:UNITS,rows:[[null,T8ROWS]],rt:'Total',ct:true}];
+const EVC=[['couv','Couvertures médicales'],['form','Formations'],['epu','EPU'],['acm','ACM'],['vapt',"Visites d'aptitude"]];
+const PHA=[['appro','Approvisionnement'],['recep','Réception et stockage'],['distrib','Distribution'],['disp','Dispensation'],['classes','Classes thérapeutiques les plus utilisées'],['pv','Pharmacovigilance'],['donnees','Gestion des données'],['autres','Autres actions']];
+const cols=g=>g.flatMap(x=>x[1].map(c=>c[0]));
+const rowsOf=t=>t.rows.flatMap(x=>x[1]);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+const dig=(o,p)=>{for(const k of p){if(o==null)return undefined;o=o[k]}return o};
+const setPath=(o,p,v)=>{for(let i=0;i<p.length-1;i++){if(o[p[i]]==null||typeof o[p[i]]!=='object'||Array.isArray(o[p[i]]))o[p[i]]={};o=o[p[i]]}o[p[p.length-1]]=v};
+const merge=(a,b)=>{for(const k in b){const v=b[k];if(v&&typeof v==='object'&&!Array.isArray(v)){if(!a[k]||typeof a[k]!=='object'||Array.isArray(a[k]))a[k]={};merge(a[k],v)}else a[k]=v}return a};
+const clone=o=>o==null?o:JSON.parse(JSON.stringify(o));
+const moisLabel=m=>{const[y,mm]=m.split('-');return MOIS[+mm-1]+' '+y};
+const fdt=iso=>{try{return new Date(iso).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(',',' à')}catch(e){return''}};
+
+const SB_URL='https://wsnehnempnexzxzuklbv.supabase.co',SB_KEY='sb_publishable_FKlt6IevUM0nceNw13qiMA_OxMponku';
+let sb=null,session=null,db=null,me=null,ro=false,dbReady=false,isOwn=false,lock=true,myProf=null,recovery=false;
+const dl={save:async({filename,data})=>{const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return{status:'saved'}}};
+let mois,view='plateau',docs={},pend={},inflight={},saving={},timers={},chan=null,loadTimer=null,pollT=null,fetchT=null,names={},saveState={},refusMsg={};
+let cfg={},cfgLoaded=false,dem={},synth={},boxFor=null,boxErr='',meHTML='',authMode='login',authMsg='';
+const VIEWS=['plateau','treichville','yamoussoukro','synthese','equipe'];
+let routed=VIEWS.includes(location.hash.slice(1));
+const ROLES={saisie:'Agent de saisie',mc:'Médecin-chef',col:'Chargé de la collecte (Bureau Santé)',chef:'Chef Bureau Santé'};
+const SL={brouillon:['En saisie','p'],soumis:['Soumis au Médecin-chef','s'],valide:['Validé · transmis au Bureau Santé','t'],renvoye:['Renvoyé pour correction','r']};
+const HL={soumis:'Soumis au Médecin-chef',valide:'Validé par le Médecin-chef et transmis au Bureau Santé',valide_col:'Validé par le Bureau Santé (en l’absence du Médecin-chef)',renvoye_mc:'Renvoyé à l’équipe de saisie par le Médecin-chef',renvoye_col:'Renvoyé au CSA par le Bureau Santé'};
+const docId=(m,c)=>m+'_'+c;
+const csaOf=h=>CSAS.find(c=>c.h===h);
+const csaName=k=>(CSAS.find(c=>c.k===k)||{}).n||'';
+function val(c,path){const id=docId(mois,c);let p=dig(pend[id],path);if(p!==undefined)return p;p=dig(inflight[id],path);if(p!==undefined)return p;return dig(docs[c],path)}
+function num(c,t,r,k){const v=val(c,[t,r,k]);return typeof v==='number'?v:0}
+function rsum(c,t,r,ks){return ks.reduce((s,k)=>s+num(c,t,r,k),0)}
+function all(f){return CSAS.reduce((s,c)=>s+f(c.k),0)}
+function mine(){return me?cfg[me]||null:null}
+function isCol(){return isOwn||mine()?.r==='col'}
+function isMC(c){const r=mine();return!!r&&r.r==='mc'&&r.c===c}
+function isSai(c){const r=mine();return!!r&&r.r==='saisie'&&r.c===c}
+function stat(c){return val(c,['statut'])||'brouillon'}
+function canEdit(c){if(ro||!db)return false;const s=stat(c);if(s==='valide')return false;if(s==='soumis')return isMC(c)||isCol();return isSai(c)||isMC(c)||isCol()}
+function badge(c){const d=docs[c],s=stat(c);if(s==='brouillon'&&!(d&&d.maj))return'<span class="badge v">Pas commencé</span>';const[l,k]=SL[s]||SL.brouillon;return`<span class="badge ${k}">${l}</span>`}
+function nm(id){if(!id)return'';return names[id]||(id===me?'':'')}
+function who(id){if(!id)return'';if(id===me)return'vous';return names[id]||'un membre de l’équipe'}
+
+/* ---------- mois initial ---------- */
+(()=>{const d=new Date();if(d.getDate()<=10)d.setMonth(d.getMonth()-1);let m=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');try{m=localStorage.getItem('gr_mois')||m}catch(e){}mois=m;$('#mois').value=m})();
+
+/* ---------- navigation ---------- */
+function tabs(){
+  const st=c=>{const s=stat(c);if(s==='brouillon')return docs[c]&&docs[c].maj?'p':'';return SL[s][1]};
+  const nd=Object.keys(dem).length;
+  $('#tabs').innerHTML=CSAS.map(c=>`<a href="#${c.h}" ${view===c.h?'aria-current="page"':''}>${c.n}<span class="dot ${st(c.k)}" aria-hidden="true"></span></a>`).join('')+`<a href="#synthese" ${view==='synthese'?'aria-current="page"':''}>Synthèse GR</a>`+(isOwn?`<a href="#equipe" ${view==='equipe'?'aria-current="page"':''}>Équipe${nd?` <span class="cnt">${nd}</span>`:''}</a>`:'');
+}
+function route(){const h=location.hash.slice(1);view=(h==='synthese'||csaOf(h)||(h==='equipe'&&isOwn))?h:'plateau';boxFor=null;tabs();render();try{$('#tabs [aria-current]')?.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}}
+window.addEventListener('hashchange',()=>{routed=true;if(!db)return;route()});
+$('#mois').addEventListener('change',e=>{if(!/^\d{4}-\d{2}$/.test(e.target.value))return;flushAll();mois=e.target.value;try{localStorage.setItem('gr_mois',mois)}catch(x){}subscribe()});
+
+/* ---------- grilles ---------- */
+function head(g,left,extra){
+  return `<thead><tr><th rowspan="2" class="rl" style="background:var(--head)">${left}</th>${g.map(x=>`<th colspan="${x[1].length}">${esc(x[0])}</th>`).join('')}${extra?`<th rowspan="2">${extra}</th>`:''}</tr><tr>${g.map(x=>x[1].map(c=>`<th>${esc(c[1])}</th>`).join('')).join('')}</tr></thead>`;
+}
+function gridHTML(t,c){
+  const ks=cols(t.g),dis=lock?'disabled':'';
+  let b='';
+  for(const [gn,rows] of t.rows){
+    if(gn)b+=`<tr class="grp"><th colspan="${ks.length+1+(t.rt?1:0)}">${esc(gn)}</th></tr>`;
+    for(const [rk,rn] of rows){
+      b+=`<tr><th class="rl" scope="row">${esc(rn)}</th>${ks.map(k=>`<td><input inputmode="numeric" autocomplete="off" data-p="${t.k}.${rk}.${k}" aria-label="${esc(rn)} – ${k}" ${dis}></td>`).join('')}${t.rt?`<td class="tot" data-rt="${t.k}.${rk}"></td>`:''}</tr>`;
+    }
+  }
+  const f=t.ct?`<tfoot><tr><th class="rl tot" style="text-align:left">Total</th>${ks.map(k=>`<td class="tot" data-ct="${t.k}.${k}"></td>`).join('')}${t.rt?`<td class="tot" data-gt="${t.k}"></td>`:''}</tr></tfoot>`:'';
+  return `<div class="scroll"><table>${head(t.g,t.k==='t1'?'Activités':t.k==='t8'?'Affections':t.k==='t3'?'Causes':t.k==='t6'?'Patients':'',t.rt||'')}<tbody>${b}</tbody>${f}</table></div>${t.k==='t5'?'<p class="warn" id="vihw" hidden></p>':''}`;
+}
+function evHTML(c){
+  const d=lock?'disabled':'';
+  return `<div class="ev">${EVC.map(([k,n])=>{const L=val(c,['t4',k])||[];return `<div class="evc" data-evc="${k}"><h3>${esc(n)}</h3>${L.length?L.map((e,i)=>`<div class="evr"><label class="fld">Intitulé de l'activité<input data-ev="${k}|${i}|i" value="${esc(e.i)}" ${d}></label><label class="fld">Date(s)<input data-ev="${k}|${i}|d" value="${esc(e.d)}" placeholder="ex. 17 au 20/11" ${d}></label><label class="fld">Commentaire<textarea data-ev="${k}|${i}|c" ${d}>${esc(e.c)}</textarea></label>${lock?'':`<button class="btn ghost sm" data-del="${k}|${i}" aria-label="Supprimer cette activité" style="margin-top:20px">Supprimer</button>`}</div>`).join(''):'<p class="empty">Aucune activité (RAS).</p>'}${lock?'':`<button class="btn ghost sm" data-add="${k}">+ Ajouter une activité</button>`}</div>`}).join('')}</div>`;
+}
+function phHTML(){
+  const d=lock?'disabled':'';
+  return PHA.map(([k,n])=>`<div class="phr"><b>${esc(n)}</b><label class="fld">Commentaires<textarea data-p="t7.${k}.com" ${d}></textarea></label><label class="fld">Observations<textarea data-p="t7.${k}.obs" ${d}></textarea></label></div>`).join('');
+}
+
+/* ---------- vue saisie ---------- */
+let formKey='';
+function why(c){
+  if(!db)return'La base partagée n’est pas disponible dans cet affichage. Ouvrez la page depuis claude.ai, connecté à votre compte.';
+  if(ro)return'Votre accès est en lecture seule. Demandez au Bureau Santé de vous inviter avec l’accès « Peut modifier ».';
+  const s=stat(c),r=mine();
+  if(s==='valide')return'Rapport validé et transmis au Bureau Santé : la saisie est verrouillée. Seul le Bureau Santé peut le renvoyer pour correction.';
+  if(s==='soumis')return'Rapport soumis au Médecin-chef : la saisie est verrouillée en attente de sa validation.';
+  if(!r&&!isOwn)return'Vous n’avez pas encore de rôle. Choisissez votre fonction en haut de la page : le Bureau Santé validera votre demande.';
+  if(r&&r.c&&r.c!==c)return`Vous êtes affecté au CSA ${csaName(r.c)} : ce centre est en lecture seule pour vous.`;
+  if(r&&r.r==='chef')return'Consultation seule : la saisie est faite par les centres.';
+  return'';
+}
+function render(){
+  if(!db){if(sb&&!session)renderAuth();return}
+  if(view==='synthese'){formKey='';renderSynth();return}
+  if(view==='equipe'){formKey='';renderTeam();return}
+  const c=csaOf(view).k,ed=canEdit(c),key=view+'|'+mois+'|'+ed+'|'+stat(c)+'|'+!!mine();lock=!ed;
+  if(formKey!==key){
+    formKey=key;const ae=document.activeElement;if(ae&&ae!==document.body&&$('#sheet').contains(ae))ae.blur();
+    const w=ed?'':why(c);
+    $('#sheet').innerHTML=`<div class="bar"><div><h2>CSA ${esc(csaOf(view).n)} — ${esc(moisLabel(mois))}</h2><div class="state" id="state"></div></div><div id="act" class="acts"></div></div><div id="box"></div><div id="motifn"></div>${w?`<div class="note">${esc(w)}</div>`:''}<div id="hist"></div>`+
+    TABLES.map(t=>`<section class="tb" id="sec-${t.k}"><div class="cap"><span class="no">Tableau ${t.n}</span><div><h2>${esc(t.t)}</h2>${t.s?`<small>${esc(t.s)}</small>`:''}</div></div>${t.type==='ev'?`<div id="evbox">${evHTML(c)}</div>`:t.type==='ph'?phHTML():gridHTML(t,c)}</section>`).join('')+
+    `<section class="tb"><div class="cap"><span class="no">Note</span><h2>Observations du centre</h2></div><label class="fld">Difficultés, besoins, faits marquants du mois<textarea data-p="note" ${lock?'disabled':''} style="min-height:90px"></textarea></label></section>`;
+    renderBox();
+  }
+  fill(c);
+}
+function fill(c){
+  document.querySelectorAll('#sheet [data-p]').forEach(el=>{if(el===document.activeElement)return;const v=val(c,el.dataset.p.split('.'));el.value=v==null?'':v});
+  const box=$('#evbox');if(box){const id=docId(mois,c),busy=dig(pend[id],['t4'])!==undefined||dig(inflight[id],['t4'])!==undefined;
+    const sig=EVC.map(([k])=>(val(c,['t4',k])||[]).length).join(',');
+    if(box.dataset.sig!==sig){if(!busy&&!box.contains(document.activeElement)){box.innerHTML=evHTML(c);box.dataset.sig=sig}}
+    else box.querySelectorAll('[data-ev]').forEach(el=>{if(el===document.activeElement)return;const[k,i,f]=el.dataset.ev.split('|');const v=dig(val(c,['t4',k]),[+i,f]);el.value=v==null?'':v})}
+  totals(c);status(c);
+}
+function totals(c){
+  for(const t of TABLES){if(!t.g)continue;const ks=cols(t.g),rs=rowsOf(t);
+    if(t.rt)rs.forEach(([rk])=>{const e=document.querySelector(`[data-rt="${t.k}.${rk}"]`);if(e)e.textContent=rsum(c,t.k,rk,ks)});
+    if(t.ct){ks.forEach(k=>{const e=document.querySelector(`[data-ct="${t.k}.${k}"]`);if(e)e.textContent=rs.reduce((s,[rk])=>s+num(c,t.k,rk,k),0)});const g=document.querySelector(`[data-gt="${t.k}"]`);if(g)g.textContent=rs.reduce((s,[rk])=>s+rsum(c,t.k,rk,ks),0)}}
+  const w=$('#vihw');if(w){const m=[];const chk=(d,n,p,lab)=>{const a=num(c,'t5','v',d),b=num(c,'t5','v',n)+num(c,'t5','v',p);if(a!==b)m.push(`${lab} : ${a} dépistés mais ${b} résultats`)};
+    chk('dmh','rmhn','rmhp','Militaires H');chk('dmf','rmfn','rmfp','Militaires F');chk('dch','rchn','rchp','Civils H');chk('dcf','rcfn','rcfp','Civils F');
+    w.hidden=!m.length;w.textContent=m.length?'À vérifier — '+m.join(' · '):''}
+}
+function filled(c){let n=0;for(const t of TABLES){const d=val(c,[t.k]);if(!d)continue;
+  if(t.type==='ev'){if(EVC.some(([k])=>(d[k]||[]).some(e=>e&&(e.i||e.c))))n++}
+  else if(t.type==='ph'){if(Object.values(d).some(x=>x&&(x.com||x.obs)))n++}
+  else if(Object.values(d).some(r=>r&&Object.values(r).some(v=>typeof v==='number')))n++}return n}
+function contribs(c){const m=val(c,['contrib'])||{};return Object.keys(m).sort((a,b)=>String(m[a]).localeCompare(String(m[b])))}
+function histList(c){const h=val(c,['hist'])||[];return(Array.isArray(h)?h:Object.keys(h).sort().map(k=>h[k])).filter(Boolean)}
+function actions(c){
+  if(ro||!db)return[];const s=stat(c),A=[];
+  if(isSai(c)&&(s==='brouillon'||s==='renvoye'))A.push(['soumettre','Soumettre au Médecin-chef','']);
+  if(isMC(c)&&s!=='valide'){A.push(['valider','Valider et transmettre au Bureau Santé',''])}
+  if(isMC(c)&&s==='soumis')A.push(['renvoyer_mc','Renvoyer à l’équipe de saisie','ghost']);
+  if(isCol()&&!isMC(c)&&s==='soumis')A.push(['valider_col','Valider à la place du Médecin-chef','ghost']);
+  if(isCol()&&s==='valide')A.push(['renvoyer_col','Renvoyer au CSA pour correction','ghost']);
+  return A;
+}
+function status(c){
+  const s=$('#state'),a=$('#act');if(!s)return;const d=docs[c]||{},id=docId(mois,c),ss=saveState[id];
+  let line=ss==='refus'?`<b>Non enregistré</b> : ${esc(refusMsg[id]||'')}`:ss==='saving'?'Enregistrement…':ss==='retry'?'<b>Hors ligne</b> — vos saisies sont gardées, nouvel essai en cours…':ss==='pending'?'Modifications en attente…':d.maj?`Dernière modification le ${esc(fdt(d.maj))} par ${esc(who(d.majPar))}`:'Aucune saisie pour ce mois.';
+  s.innerHTML=`${badge(c)} &nbsp;${filled(c)}/8 tableaux renseignés · ${line}`;
+  const A=actions(c);const ah=A.map(([k,l,g])=>`<button class="btn ${g}" data-act="${k}">${l}</button>`).join('');
+  if(a.dataset.h!==ah){a.innerHTML=ah;a.dataset.h=ah}
+  const mn=$('#motifn');if(mn){const st=stat(c),m=val(c,['motif']);const h=st==='renvoye'?`<div class="note"><b>Renvoyé pour correction</b> le ${esc(fdt(val(c,['renvoyeLe'])))} par ${esc(who(val(c,['renvoyePar'])))}${m?` — motif : ${esc(m)}`:''}</div>`:'';if(mn.dataset.h!==h){mn.innerHTML=h;mn.dataset.h=h}}
+  const hs=$('#hist');if(hs){const cs=contribs(c),H=histList(c);
+    const h=(cs.length||H.length)?`<details class="hist"><summary>Saisie par : ${cs.length?cs.map(x=>esc(who(x))).join(', '):'—'}${H.length?` · Historique (${H.length})`:''}</summary><ol>${H.map(e=>`<li><span>${esc(fdt(e.t))}</span> ${esc(HL[e.a]||e.a)} — ${esc(who(e.u))}${e.m?` <i>« ${esc(e.m)} »</i>`:''}</li>`).join('')||'<li>Aucune étape de validation pour le moment.</li>'}</ol></details>`:'';
+    if(hs.dataset.h!==h){const open=hs.querySelector('details')?.open;hs.innerHTML=h;hs.dataset.h=h;if(open)hs.querySelector('details')?.setAttribute('open','')}}
+}
+const BOX={soumettre:['Soumettre le rapport au Médecin-chef ?','La saisie sera verrouillée jusqu’à sa validation ou son renvoi.',false,'soumis'],
+  valider:['Valider le rapport et le transmettre au Bureau Santé ?','Le rapport sera verrouillé. Seul le Bureau Santé pourra le renvoyer pour correction.',false,'valide'],
+  valider_col:['Valider à la place du Médecin-chef ?','À utiliser seulement si le Médecin-chef ne peut pas valider. L’historique le mentionnera.',false,'valide'],
+  renvoyer_mc:['Renvoyer le rapport à l’équipe de saisie','Indiquez ce qu’il faut corriger.',true,'renvoye'],
+  renvoyer_col:['Renvoyer le rapport au CSA pour correction','Indiquez ce qu’il faut corriger.',true,'renvoye']};
+function renderBox(){
+  const b=$('#box');if(!b)return;if(!boxFor){b.innerHTML='';return}
+  const c=csaOf(view)?.k,[t,sub,needM]=BOX[boxFor],n=c?filled(c):8;
+  b.innerHTML=`<div class="confirm"><b>${esc(t)}</b>${boxErr?`<p class="warn">${esc(boxErr)}</p>`:''}<p>${esc(sub)}${(boxFor==='soumettre'||boxFor.startsWith('valider'))&&n<8?` Attention : ${8-n} tableau(x) sur 8 sont vides (ils seront lus comme « RAS »).`:''}</p>${needM?'<label class="fld">Motif<textarea id="motif" style="min-height:70px"></textarea></label>':''}<div class="acts"><button class="btn" data-act="ok">Confirmer</button><button class="btn ghost" data-act="cancel">Annuler</button></div></div>`;
+  (needM?$('#motif'):b.querySelector('[data-act=ok]'))?.focus();
+}
+function errMsg(e){const m=(e&&e.message)||'';return /fetch|network|Failed to/i.test(m)?'Connexion impossible : vérifiez internet puis réessayez.':(m||'Action impossible pour le moment.')}
+async function transition(c,a,m){
+  const id=docId(mois,c);clearTimeout(timers[id]);
+  if(pend[id])await flush(id);
+  for(let i=0;i<30&&saving[id];i++)await new Promise(r=>setTimeout(r,150));
+  const ok=$('#box [data-act=ok]');if(ok)ok.disabled=true;
+  const {error}=await sb.rpc('rm_transition',{p_mois:mois,p_csa:c,p_action:a,p_motif:m||''});
+  if(error){boxErr=errMsg(error);renderBox();return}
+  boxFor=null;boxErr='';await fetchMonth();formKey='';render();
+}
+
+/* ---------- saisie : événements ---------- */
+const sheet=$('#sheet');
+sheet.addEventListener('input',e=>{
+  if(!csaOf(view)||lock)return;const c=csaOf(view).k,el=e.target;
+  if(el.dataset.p){
+    const p=el.dataset.p.split('.');let v=el.value;
+    if(el.tagName==='INPUT'){const clean=v.replace(/[^\d]/g,'');if(clean!==v)el.value=clean;v=clean===''?null:Number(clean)}
+    put(c,p,v);totals(c);
+  }else if(el.dataset.ev){
+    const[k,i,f]=el.dataset.ev.split('|');const L=clone(val(c,['t4',k])||[]);if(!L[i])return;L[i][f]=el.value;put(c,['t4',k],L);
+  }
+});
+sheet.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(view==='synthese'){synthClick(b);return}
+  if(view==='equipe'){teamClick(b);return}
+  const c=csaOf(view).k,act=b.dataset.act;
+  if(act==='ok'){const k=boxFor;if(!k)return;const m=$('#motif')?.value.trim()||'';if(BOX[k][2]&&!m){$('#motif').focus();return}transition(c,k,m);return}
+  if(act==='cancel'){boxFor=null;boxErr='';renderBox();return}
+  if(act&&BOX[act]){boxFor=act;boxErr='';renderBox();return}
+  if(lock)return;
+  if(b.dataset.add){const k=b.dataset.add;const L=clone(val(c,['t4',k])||[]);L.push({i:'',d:'',c:''});put(c,['t4',k],L);const box=$('#evbox');box.innerHTML=evHTML(c);box.dataset.sig=EVC.map(([q])=>(val(c,['t4',q])||[]).length).join(',');const ins=box.querySelectorAll(`[data-evc="${k}"] input[data-ev$="|i"]`);ins[ins.length-1]?.focus()}
+  if(b.dataset.del){const[k,i]=b.dataset.del.split('|');const L=clone(val(c,['t4',k])||[]);L.splice(+i,1);put(c,['t4',k],L);const box=$('#evbox');box.innerHTML=evHTML(c);box.dataset.sig=EVC.map(([q])=>(val(c,['t4',q])||[]).length).join(',')}
+});
+sheet.addEventListener('focusout',e=>{if(csaOf(view)&&e.target.matches('input[data-p],input[data-ev],textarea[data-p],textarea[data-ev]')){const id=docId(mois,csaOf(view).k);if(pend[id])flush(id)}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flushAll()});
+
+/* ---------- enregistrement ---------- */
+function put(c,path,v){const id=docId(mois,c);pend[id]??={_c:c,_m:mois};setPath(pend[id],path,v);saveState[id]='pending';status(c);clearTimeout(timers[id]);timers[id]=setTimeout(()=>flush(id),1200)}
+function flushAll(){for(const id in pend)if(pend[id])flush(id)}
+async function flush(id){
+  clearTimeout(timers[id]);if(!db||saving[id]||!pend[id])return;
+  const patch=pend[id];pend[id]=null;const c=patch._c,m=patch._m;delete patch._c;delete patch._m;
+  saving[id]=true;inflight[id]=patch;saveState[id]='saving';if(m===mois)status(c);
+  let error=null;try{({error}=await sb.rpc('rm_sauver',{p_mois:m,p_csa:c,p_patch:patch}))}catch(e){error={message:'Failed to fetch'}}
+  if(error){
+    inflight[id]=null;
+    if(error.code==='P0001'){saving[id]=false;saveState[id]='refus';refusMsg[id]=error.message;await fetchMonth();formKey='';render();return}
+    pend[id]=merge(Object.assign({_c:c,_m:m},patch),pend[id]||{});saveState[id]='retry';
+    setTimeout(()=>{saving[id]=false;flush(id)},4000+Math.random()*2000);if(m===mois)status(c);return;
+  }
+  if(m===mois){const d=clone(docs[c])||{statut:'brouillon',hist:[],contrib:{}};merge(d,clone(patch));d.maj=new Date().toISOString();d.majPar=me;d.contrib=Object.assign({},d.contrib,{[me]:d.maj});docs[c]=d}
+  inflight[id]=null;saveState[id]='ok';saving[id]=false;if(m===mois)status(c);if(pend[id])flush(id);scheduleFetch();
+}
+
+/* ---------- lecture + temps réel ---------- */
+function rowToDoc(r){return Object.assign({},r.data||{},{statut:r.statut,hist:r.hist||[],contrib:r.contrib||{},maj:r.maj,majPar:r.maj_par,soumisLe:r.soumis_le,soumisPar:r.soumis_par,valideLe:r.valide_le,validePar:r.valide_par,renvoyeLe:r.renvoye_le,renvoyePar:r.renvoye_par,motif:r.motif})}
+let fetching=false,refetch=false;
+async function fetchMonth(){
+  if(!db)return;if(fetching){refetch=true;return}fetching=true;const m=mois;
+  try{
+    const [R,S,P]=await Promise.all([sb.from('rm_rapports').select('*').eq('mois',m),sb.from('rm_syntheses').select('*').eq('mois',m).maybeSingle(),sb.from('rm_profils').select('id,nom,role,csa,admin,approuve,demande_role,demande_csa,demande_le')]);
+    if(R.error||P.error)throw(R.error||P.error);
+    if(m!==mois)return;
+    const nd={};(R.data||[]).forEach(r=>nd[r.csa]=rowToDoc(r));docs=nd;
+    const s=S.data;synth=s?{statut:s.statut,le:s.le,par:s.par,valides:s.valides,recu:s.recu_le?{le:s.recu_le,par:s.recu_par}:null}:{};
+    cfg={};dem={};names={};myProf=null;
+    (P.data||[]).forEach(p=>{names[p.id]=p.nom||'';if(p.approuve&&p.role)cfg[p.id]={r:p.role,c:p.csa||''};if(p.demande_role)dem[p.id]={r:p.demande_role,c:p.demande_csa||'',le:p.demande_le};if(p.id===me)myProf=p});
+    const wasOwn=isOwn;isOwn=!!(myProf&&myProf.admin);cfgLoaded=true;dbReady=true;clearTimeout(loadTimer);
+    if(!routed&&mine()){routed=true;const r=mine();if(r.r==='saisie'||r.r==='mc'){const c=CSAS.find(x=>x.k===r.c);if(c&&location.hash.slice(1)!==c.h)location.hash=c.h}else if(r.r==='chef'&&location.hash!=='#synthese')location.hash='synthese'}
+    if(!wasOwn&&isOwn&&location.hash==='#equipe'){route();renderMe();return}
+    tabs();render();renderMe();
+  }catch(e){const s=$('#state');if(s&&!/inaccessibles/.test(s.innerHTML))s.innerHTML+=' · <b>Données inaccessibles</b> pour le moment.'}
+  finally{fetching=false;if(refetch){refetch=false;fetchMonth()}}
+}
+function scheduleFetch(){clearTimeout(fetchT);fetchT=setTimeout(fetchMonth,350)}
+function subscribe(){
+  docs={};synth={};formKey='';boxFor=null;
+  if(chan&&sb){sb.removeChannel(chan);chan=null}
+  if(!db){render();return}
+  dbReady=false;clearTimeout(loadTimer);loadTimer=setTimeout(()=>{const s=$('#state');if(s&&!dbReady)s.innerHTML+=' · <b>Connexion lente</b> : les données peuvent ne pas être à jour.'},10000);
+  try{chan=sb.channel('rm-'+mois).on('postgres_changes',{event:'*',schema:'public',table:'rm_rapports',filter:'mois=eq.'+mois},scheduleFetch).on('postgres_changes',{event:'*',schema:'public',table:'rm_syntheses',filter:'mois=eq.'+mois},scheduleFetch).on('postgres_changes',{event:'*',schema:'public',table:'rm_profils'},scheduleFetch).subscribe()}catch(e){chan=null}
+  clearInterval(pollT);pollT=setInterval(()=>{if(!document.hidden)fetchMonth()},30000);
+  tabs();render();fetchMonth();
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&db)fetchMonth()});
+
+/* ---------- connexion ---------- */
+function renderAuth(){
+  $('#tabs').innerHTML='';$('#me').innerHTML='';meHTML='';const ml=$('#mlab');if(ml)ml.hidden=true;
+  const F={
+   login:`<h2>Connexion</h2><p class="sub">Accès réservé aux personnels des CSA de la Garde Républicaine.</p><label class="fld">Adresse e-mail<input id="ae" type="email" autocomplete="email" required></label><label class="fld">Mot de passe<input id="ap" type="password" autocomplete="current-password" required></label><button class="btn">Se connecter</button><p class="links"><button type="button" class="lnk" data-m="signup">Créer un compte</button> · <button type="button" class="lnk" data-m="forgot">Mot de passe oublié</button></p>`,
+   signup:`<h2>Créer un compte</h2><p class="sub">Après l’inscription, confirmez votre adresse avec le lien reçu par e-mail, puis connectez-vous ici.</p><label class="fld">Grade et nom<input id="an" autocomplete="name" required placeholder="ex. Adjudant KONÉ Awa"></label><label class="fld">Adresse e-mail<input id="ae" type="email" autocomplete="email" required></label><label class="fld">Mot de passe (8 caractères minimum)<input id="ap" type="password" autocomplete="new-password" minlength="8" required></label><label class="fld">Confirmer le mot de passe<input id="ap2" type="password" autocomplete="new-password" minlength="8" required></label><button class="btn">Créer mon compte</button><p class="links"><button type="button" class="lnk" data-m="login">J’ai déjà un compte</button></p>`,
+   forgot:`<h2>Mot de passe oublié</h2><p class="sub">Vous recevrez un lien par e-mail pour choisir un nouveau mot de passe.</p><label class="fld">Adresse e-mail<input id="ae" type="email" autocomplete="email" required></label><button class="btn">Envoyer le lien</button><p class="links"><button type="button" class="lnk" data-m="login">Retour à la connexion</button></p>`,
+   reset:`<h2>Nouveau mot de passe</h2><label class="fld">Nouveau mot de passe (8 caractères minimum)<input id="ap" type="password" autocomplete="new-password" minlength="8" required></label><button class="btn">Enregistrer</button>`};
+  $('#sheet').innerHTML=`<form class="auth" id="auth">${F[authMode]}<p class="${/^Compte créé|^Si un compte|^Mot de passe modifié/.test(authMsg)?'okmsg':'warn'}" id="amsg" role="status">${esc(authMsg)}</p></form>`;
+}
+function authErr(e){const m=(e&&e.message)||'';
+  if(/Invalid login/i.test(m))return'Adresse e-mail ou mot de passe incorrect.';
+  if(/not confirmed/i.test(m))return'Adresse e-mail non confirmée : ouvrez le lien reçu par e-mail, puis reconnectez-vous.';
+  if(/Signups not allowed|signup is disabled/i.test(m))return'Les inscriptions sont fermées : contactez le Bureau Santé.';
+  if(/rate limit|too many/i.test(m))return'Trop de demandes en peu de temps : réessayez dans une heure.';
+  if(/already registered|already exists/i.test(m))return'Un compte existe déjà avec cette adresse : connectez-vous avec votre mot de passe habituel.';
+  if(/Password should|weak/i.test(m))return'Mot de passe trop faible : 8 caractères minimum, mélangez lettres et chiffres.';
+  return errMsg(e)}
+const appUrl=()=>location.origin+location.pathname;
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='auth')return;e.preventDefault();
+  const b=e.target.querySelector('button.btn');if(b)b.disabled=true;
+  const v=id=>($('#'+id)?.value||'').trim(),setMsg=t=>{authMsg=t;const el=$('#amsg');if(el){el.textContent=t;el.className=/^Compte créé|^Si un compte|^Mot de passe modifié/.test(t)?'okmsg':'warn'}};
+  try{
+    if(authMode==='login'){const{error}=await sb.auth.signInWithPassword({email:v('ae'),password:$('#ap').value});if(error)setMsg(authErr(error));else authMsg=''}
+    else if(authMode==='signup'){
+      if($('#ap').value!==$('#ap2').value){setMsg('Les deux mots de passe ne correspondent pas.');return}
+      if(v('an').length<3){setMsg('Indiquez votre grade et votre nom.');return}
+      const email=v('ae');const{data,error}=await sb.auth.signUp({email,password:$('#ap').value,options:{data:{nom:v('an')},emailRedirectTo:appUrl()}});
+      if(error){setMsg(authErr(error));return}
+      if(data.session){authMsg='';return}
+      authMode='login';authMsg=`Compte créé. Ouvrez le lien de confirmation envoyé à ${email} (pensez aux courriers indésirables), puis connectez-vous ici. Si cette adresse avait déjà un compte, connectez-vous directement avec votre mot de passe habituel.`;renderAuth();
+    }
+    else if(authMode==='forgot'){const{error}=await sb.auth.resetPasswordForEmail(v('ae'),{redirectTo:appUrl()});if(error)setMsg(authErr(error));else setMsg('Si un compte existe pour cette adresse, un lien vient d’être envoyé par e-mail.')}
+    else if(authMode==='reset'){const{error}=await sb.auth.updateUser({password:$('#ap').value});if(error){setMsg(authErr(error));return}recovery=false;authMode='login';authMsg='';const{data}=await sb.auth.getSession();applySession(data.session)}
+  }catch(x){setMsg(errMsg(x))}
+  finally{if(b)b.disabled=false}
+});
+document.addEventListener('click',e=>{const m=e.target.closest('[data-m]');if(m&&$('#auth')){authMode=m.dataset.m;authMsg='';renderAuth();$('#ae')?.focus()}});
+function applySession(s){
+  if(recovery)return;
+  const uid=s&&s.user&&s.user.id;
+  if(uid&&uid===me&&db){session=s;return}
+  session=s;
+  if(!uid){me=null;db=null;docs={};cfg={};dem={};names={};myProf=null;isOwn=false;cfgLoaded=false;if(chan&&sb){sb.removeChannel(chan);chan=null}clearInterval(pollT);renderAuth();return}
+  me=uid;db=sb;const ml=$('#mlab');if(ml)ml.hidden=false;routed=VIEWS.includes(location.hash.slice(1));
+  view=VIEWS.includes(location.hash.slice(1))&&location.hash!=='#equipe'?location.hash.slice(1):'plateau';subscribe();renderMe();
+}
+
+/* ---------- mon rôle / demande ---------- */
+function renderMe(){
+  const el=$('#me');if(!el)return;let h='';
+  if(db&&me){
+    const r=mine(),nmMe=esc((myProf&&myProf.nom)||(session&&session.user.email)||'');
+    const out=`<button type="button" class="btn ghost sm" id="logout">Se déconnecter</button>`;
+    if(r||isOwn)h=`<div class="who"><span>Connecté : <b>${nmMe}</b> — ${isOwn?esc(ROLES.col):''}${r?`${isOwn?' · ':''}${esc(ROLES[r.r]||r.r)}${r.c?' CSA '+esc(csaName(r.c)):''}`:''}</span>${out}</div>`;
+    else if(dem[me])h=`<div class="note">Demande envoyée le ${esc(fdt(dem[me].le))} : <b>${esc(ROLES[dem[me].r]||'')}${dem[me].c?` — CSA ${esc(csaName(dem[me].c))}`:''}</b>. En attente de validation par le Bureau Santé. <button type="button" class="btn ghost sm" id="jedit">Modifier</button> ${out}</div>`;
+    else if(cfgLoaded)h=`<form class="join" id="join"><b>Bienvenue. Indiquez votre fonction : le Bureau Santé validera votre accès.</b><label class="fld">Grade et nom<input id="jn" required autocomplete="name" value="${esc((myProf&&myProf.nom)||(session&&session.user.user_metadata&&session.user.user_metadata.nom)||'')}"></label><label class="fld">Fonction<select id="jr"><option value="saisie">Agent de saisie (infirmier major / infirmier)</option><option value="mc">Médecin-chef</option><option value="chef">Chef Bureau Santé</option></select></label><label class="fld" id="jcw">Centre<select id="jc">${CSAS.map(c=>`<option value="${c.k}">CSA ${c.n}</option>`).join('')}</select></label><button class="btn">Envoyer ma demande</button>${out}<p class="warn" id="jmsg" role="status"></p></form>`;
+  }
+  if(h!==meHTML){meHTML=h;el.innerHTML=h}
+}
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='join')return;e.preventDefault();const r=$('#jr').value,c=r==='chef'?null:$('#jc').value,n=$('#jn').value.trim();
+  const msg=$('#jmsg');if(n.length<3){if(msg)msg.textContent='Indiquez votre grade et votre nom.';return}
+  const{error}=await sb.rpc('rm_demander',{p_nom:n,p_role:r,p_csa:c});
+  if(error){if(msg)msg.textContent=errMsg(error)}else fetchMonth();
+});
+document.addEventListener('change',e=>{if(e.target.id==='jr'){const w=$('#jcw');if(w)w.hidden=e.target.value==='chef'}});
+document.addEventListener('click',async e=>{
+  if(e.target.id==='jedit'){await sb.rpc('rm_annuler_demande');fetchMonth()}
+  if(e.target.id==='logout'){flushAll();await sb.auth.signOut();location.hash=''}
+});
+
+/* ---------- équipe (administrateur) ---------- */
+function roleSel(id,r){return`<select data-role="${esc(id)}" aria-label="Rôle">${Object.entries(ROLES).map(([k,l])=>`<option value="${k}" ${k===r.r?'selected':''}>${l}</option>`).join('')}</select>`}
+function csaSel(id,r){return r.r==='saisie'||r.r==='mc'?`<select data-csa="${esc(id)}" aria-label="Centre">${CSAS.map(c=>`<option value="${c.k}" ${c.k===r.c?'selected':''}>CSA ${c.n}</option>`).join('')}</select>`:'<span class="z">Tous les centres</span>'}
+function renderTeam(){
+  const D=Object.entries(dem),T=Object.entries(cfg).sort((a,b)=>(a[1].c||'').localeCompare(b[1].c||'')||a[1].r.localeCompare(b[1].r));
+  $('#sheet').innerHTML=`<div class="bar"><div><h2>Équipe et circuit de validation</h2><div class="state">Vous seul (administrateur) pouvez attribuer les rôles. Ces règles sont aussi appliquées par la base de données.</div></div></div>
+  <ol class="flow"><li><b>Agent de saisie</b> (infirmier major ou infirmier) remplit les tableaux de son centre, puis <i>soumet au Médecin-chef</i>.</li><li><b>Médecin-chef</b> vérifie, corrige au besoin ou renvoie, puis <i>valide et transmet au Bureau Santé</i>.</li><li><b>Chargé de la collecte</b> (vous) suit la synthèse, renvoie un rapport si besoin, puis <i>transmet la synthèse au Chef Bureau Santé</i>.</li><li><b>Chef Bureau Santé</b> consulte la synthèse et <i>accuse réception</i>.</li></ol>
+  <div class="note">Pour ajouter quelqu’un : envoyez-lui le lien de cette page. Il clique sur « Créer un compte », confirme son adresse e-mail, se connecte et choisit sa fonction. Sa demande apparaît ci-dessous.</div>
+  <section class="tb"><div class="cap"><span class="no">Demandes</span><h2>En attente (${D.length})</h2></div>${D.length?`<div class="scroll"><table class="team"><thead><tr><th>Personne</th><th>Fonction demandée</th><th>Centre</th><th>Reçue le</th><th></th></tr></thead><tbody>${D.map(([id,d])=>`<tr><td>${esc(names[id]||'Nom non renseigné')}</td><td>${esc(ROLES[d.r]||d.r)}</td><td>${d.c?'CSA '+esc(csaName(d.c)):'—'}</td><td>${esc(fdt(d.le))}</td><td class="acts"><button class="btn sm" data-ap="${esc(id)}">Approuver</button><button class="btn ghost sm" data-rf="${esc(id)}">Refuser</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Aucune demande en attente.</p>'}</section>
+  <section class="tb"><div class="cap"><span class="no">Équipe</span><h2>Rôles attribués (${T.length})</h2></div>${T.length?`<div class="scroll"><table class="team"><thead><tr><th>Personne</th><th>Rôle</th><th>Centre</th><th></th></tr></thead><tbody>${T.map(([id,r])=>`<tr><td>${esc(names[id]||'Nom non renseigné')}${id===me?' (vous)':''}</td><td>${roleSel(id,r)}</td><td>${csaSel(id,r)}</td><td>${id===me?'':`<button class="btn ghost sm" data-rm="${esc(id)}">Retirer</button>`}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Aucun rôle attribué pour le moment.</p>'}</section>
+  <p class="warn" id="teamw" role="status"></p>`;
+}
+async function teamCall(id,action,role,csa){const{error}=await sb.rpc('rm_equipe',{p_id:id,p_action:action,p_role:role||null,p_csa:csa||null});const w=$('#teamw');if(error){if(w)w.textContent=errMsg(error)}else{if(w)w.textContent='';fetchMonth()}}
+function teamClick(b){
+  if(b.dataset.ap)teamCall(b.dataset.ap,'approuver');
+  if(b.dataset.rf)teamCall(b.dataset.rf,'refuser');
+  if(b.dataset.rm)teamCall(b.dataset.rm,'retirer');
+}
+sheet.addEventListener('change',e=>{
+  if(view!=='equipe')return;const el=e.target;
+  if(el.dataset.role){const id=el.dataset.role,r=el.value,c=(r==='saisie'||r==='mc')?((cfg[id]&&cfg[id].c)||'PLATEAU'):null;teamCall(id,'definir',r,c)}
+  if(el.dataset.csa){const id=el.dataset.csa;teamCall(id,'definir',(cfg[id]&&cfg[id].r)||'saisie',el.value)}
+});
+
+/* ---------- synthèse ---------- */
+const nc=v=>`<td class="n${v?'':' z'}">${v}</td>`;
+function sumT(t,r,k,cs){return(cs||CSAS.map(c=>c.k)).reduce((s,c)=>s+num(c,t,r,k),0)}
+function topPatho(){return T2ROWS.flatMap(g=>g[1]).map(([k,n])=>({k,n,by:CSAS.map(c=>rsum(c.k,'t2',k,cols(POP)))})).map(x=>(x.t=x.by.reduce((a,b)=>a+b,0),x)).filter(x=>x.t>0).sort((a,b)=>b.t-a.t)}
+function facts(){
+  const P=cols(POP);const r=(k)=>all(c=>rsum(c,'t1',k,P));
+  const f={cm:r('cm'),cd:r('cd'),rep:r('rpm')+r('rpp'),obs:r('obs'),hosp:r('hosp'),ev:r('evasan')};f.cons=f.cm+f.cd;
+  f.dep=all(c=>['dmh','dmf','dch','dcf'].reduce((s,k)=>s+num(c,'t5','v',k),0));
+  f.pos=all(c=>['rmhp','rmfp','rchp','rcfp'].reduce((s,k)=>s+num(c,'t5','v',k),0));
+  f.fa=all(c=>num(c,'t5','v','fa'));f.cv=all(c=>num(c,'t5','v','cv'));f.dcv=all(c=>num(c,'t5','v','dc'));
+  f.dec=all(c=>rowsOf(TABLES[2]).reduce((s,[k])=>s+rsum(c,'t3',k,cols(UNITS)),0));
+  f.gm=all(c=>T8ROWS.reduce((s,[k])=>s+rsum(c,'t8',k,cols(UNITS)),0));
+  const D=cols(DENT);f.dcons=all(c=>['mil','civ'].reduce((s,r)=>s+['off','soff','mdr','adh','adf','nadh','nadf'].reduce((a,k)=>a+num(c,'t6',r,k),0),0));
+  f.extr=all(c=>num(c,'t6','mil','extr')+num(c,'t6','civ','extr'));f.comp=all(c=>num(c,'t6','mil','comp')+num(c,'t6','civ','comp'));
+  f.top=topPatho();
+  f.gmTop=T8ROWS.map(([k,n])=>({n,t:all(c=>rsum(c,'t8',k,cols(UNITS)))})).filter(x=>x.t).sort((a,b)=>b.t-a.t);
+  return f;
+}
+function reads(f){
+  const ml=moisLabel(mois).toLowerCase();const z=v=>String(v).padStart(2,'0');
+  return{
+   t1:`Un total de ${f.cons} consultations (dont ${f.cm} consultations médicales et ${f.cd} consultations dentaires) a été enregistré durant le mois de ${ml} sur l’ensemble des CSA de la Garde Républicaine. ${f.rep} repos médicaux ont été prescrits ; ${f.obs} mises en observation et ${z(f.hosp)} hospitalisations ont été réalisées. ${f.ev?`${z(f.ev)} évacuation(s) sanitaire(s) enregistrée(s).`:'Aucune évacuation sanitaire n’a été enregistrée.'}`,
+   t2:f.top.length?`Pathologies les plus fréquentes : ${f.top.slice(0,4).map(x=>`${x.n.toLowerCase()} (${x.t} cas)`).join(', ')}.`:'Aucune pathologie saisie pour le moment.',
+   t3:f.dec?`${z(f.dec)} décès déploré(s) au cours du mois.`:`Aucun décès n’a été déploré au sein des formations sanitaires en ${ml}.`,
+   t5:`${f.dep} dépistages VIH réalisés, dont ${f.pos} positif(s). File active : ${f.fa} patients ; ${f.cv} charges virales réalisées. ${f.dcv?`${z(f.dcv)} décès lié(s) au VIH notifié(s).`:'Aucun décès lié au VIH.'}`,
+   t6:`L’activité dentaire totalise ${f.dcons} consultations, avec ${f.extr} extractions et ${f.comp} composites.`,
+   t8:f.gm?`L’effectif des grands malades est de ${z(f.gm)} personnels. Principales causes : ${f.gmTop.slice(0,3).map(x=>`${x.n.toLowerCase()} (${z(x.t)})`).join(', ')}.`:'Aucun grand malade recensé.'};
+}
+function renderSynth(){
+  const ae=document.activeElement;if(ae&&ae!==document.body&&$('#sheet').contains(ae)&&ae.id!=='exp')ae.blur();
+  const f=facts(),R=reads(f),P=cols(POP);
+  const by=g=>CSAS.map(c=>`${c.s} ${g(c.k)}`).join(' · ');
+  const K=[[f.cons,'Consultations',by(c=>rsum(c,'t1','cm',P)+rsum(c,'t1','cd',P))],[f.cm,'Consultations médecine',by(c=>rsum(c,'t1','cm',P))],[f.cd,'Consultations dentaires',by(c=>rsum(c,'t1','cd',P))],[f.rep,'Repos médicaux',by(c=>rsum(c,'t1','rpm',P)+rsum(c,'t1','rpp',P))],[f.obs,'Mises en observation',by(c=>rsum(c,'t1','obs',P))],[f.hosp,'Hospitalisations',by(c=>rsum(c,'t1','hosp',P))],[f.ev,'EVASAN',by(c=>rsum(c,'t1','evasan',P))],[`${f.dep}<small style="font-size:.5em;font-weight:700"> / ${f.pos} pos.</small>`,'Dépistages VIH',by(c=>['dmh','dmf','dch','dcf'].reduce((s,k)=>s+num(c,'t5','v',k),0))],[f.dec,'Décès',''],[f.gm,'Grands malades','']];
+  const top=f.top.slice(0,8),mx=top.length?top[0].t:1;
+  const st=CSAS.map(c=>{const d=docs[c.k]||{},n=filled(c.k),s=stat(c.k),cs=contribs(c.k);
+    return `<div class="cs"><div class="h"><span>CSA ${esc(c.n)}</span>${badge(c.k)}</div><div class="meta">${n}/8 tableaux renseignés${cs.length?` · saisi par ${cs.map(x=>esc(who(x))).join(', ')}`:''}${s==='soumis'?` · soumis le ${esc(fdt(d.soumisLe))}`:''}${s==='valide'?` · validé le ${esc(fdt(d.valideLe))} par ${esc(who(d.validePar))}`:''}${s==='renvoye'&&d.motif?` · motif du renvoi : ${esc(d.motif)}`:''}</div><div class="prog"><i style="width:${n/8*100}%"></i></div><a href="#${c.h}" style="font-size:13px;color:var(--ink)">Ouvrir le rapport</a></div>`}).join('');
+  const nv=CSAS.filter(c=>stat(c.k)==='valide').length,tr=synth.statut==='transmis';
+  let sb='';if(tr)sb=`<div class="note ok"><b>Synthèse transmise au Chef Bureau Santé</b> le ${esc(fdt(synth.le))} par ${esc(who(synth.par))}${synth.recu?` · <b>réception accusée</b> le ${esc(fdt(synth.recu.le))} par ${esc(who(synth.recu.par))}`:' · en attente d’accusé de réception'}.</div>`;
+  else if(nv<3)sb=`<div class="note">Chiffres provisoires : ${nv}/3 rapport(s) validé(s) par les Médecins-chefs.</div>`;
+  let abtn=`<button class="btn ghost" id="exp" ${dl?'':'disabled title="Téléchargement indisponible dans cet affichage"'}>Télécharger le rapport Word</button>`;
+  if(isCol()&&db&&!ro)abtn+=tr?`<button class="btn ghost" id="untrans">Annuler la transmission</button>`:`<button class="btn" id="trans">${nv===3?'Transmettre au Chef Bureau Santé':`Transmettre au Chef Bureau Santé (${nv}/3 validés)`}</button>`;
+  if(mine()?.r==='chef'&&tr&&!synth.recu&&db)abtn+=`<button class="btn" id="recu">Accuser réception</button>`;
+  const sec=(t,body,read)=>`<section class="tb"><div class="cap"><span class="no">Tableau ${t.n}</span><div><h2>${esc(t.t)}</h2>${t.s?`<small>${esc(t.s)}</small>`:''}</div></div>${body}${read?`<div class="read"><b>Lecture :</b> ${esc(read)}</div>`:''}</section>`;
+  // T1
+  let b1='';for(const[rk,rn]of rowsOf(TABLES[0])){const tot=all(c=>rsum(c,'t1',rk,P));CSAS.forEach((c,i)=>{b1+=`<tr>${i===0?`<th class="rl" rowspan="3">${esc(rn)}</th>`:''}<td class="n" style="text-align:left;font-style:italic">${c.n}</td>${P.map(k=>nc(num(c.k,'t1',rk,k))).join('')}<td class="tot">${rsum(c.k,'t1',rk,P)}</td>${i===0?`<td class="tot" rowspan="3">${tot}</td>`:''}</tr>`})}
+  const h1=`<thead><tr><th rowspan="2" class="rl" style="background:var(--head)">Activités</th><th rowspan="2">CSA</th>${POP.map(x=>`<th colspan="${x[1].length}">${x[0]}</th>`).join('')}<th rowspan="2">Effectif par CSA</th><th rowspan="2">Effectif total</th></tr><tr>${POP.map(x=>x[1].map(c=>`<th>${c[1]}</th>`).join('')).join('')}</tr></thead>`;
+  // T2
+  let b2='';for(const[gn,rows]of T2ROWS){b2+=`<tr class="grp"><th colspan="${P.length+5}">${esc(gn)}</th></tr>`;for(const[rk,rn]of rows){b2+=`<tr><th class="rl">${esc(rn)}</th>${P.map(k=>nc(sumT('t2',rk,k))).join('')}${CSAS.map(c=>nc(rsum(c.k,'t2',rk,P))).join('')}<td class="tot">${all(c=>rsum(c,'t2',rk,P))}</td></tr>`}}
+  const h2=`<thead><tr><th rowspan="2" class="rl" style="background:var(--head)">Pathologies</th>${POP.map(x=>`<th colspan="${x[1].length}">${x[0]}</th>`).join('')}<th colspan="3">Effectif par CSA</th><th rowspan="2">Total</th></tr><tr>${POP.map(x=>x[1].map(c=>`<th>${c[1]}</th>`).join('')).join('')}${CSAS.map(c=>`<th>${c.s}</th>`).join('')}</tr></thead>`;
+  // generic summed grid (T3, T8)
+  const summed=(t)=>{const U=cols(t.g),rs=rowsOf(t);return`<div class="scroll"><table>${head(t.g,t.k==='t3'?'Causes':'Affections','Total')}<tbody>${rs.map(([rk,rn])=>`<tr><th class="rl">${esc(rn)}</th>${U.map(k=>nc(sumT(t.k,rk,k))).join('')}<td class="tot">${all(c=>rsum(c,t.k,rk,U))}</td></tr>`).join('')}</tbody><tfoot><tr><th class="rl tot" style="text-align:left">Total</th>${U.map(k=>`<td class="tot">${rs.reduce((s,[rk])=>s+sumT(t.k,rk,k),0)}</td>`).join('')}<td class="tot">${all(c=>rs.reduce((s,[rk])=>s+rsum(c,t.k,rk,U),0))}</td></tr></tfoot></table></div>`};
+  // T4
+  const b4=`<div class="ev">${EVC.map(([k,n])=>{const it=CSAS.flatMap(c=>(val(c.k,['t4',k])||[]).filter(e=>e&&(e.i||e.c)).map(e=>({csa:c.n,i:e.i,d:e.d,c:e.c})));return`<div class="evc"><h3>${esc(n)}</h3>${it.length?`<div class="evlist">${it.map(e=>`<div><span class="w">${esc(e.csa)}${e.d?' · '+esc(e.d):''}</span><br><b>${esc(e.i)}</b>${e.c?`<br><span style="white-space:pre-wrap">${esc(e.c)}</span>`:''}</div>`).join('')}</div>`:'<p class="empty">RAS</p>'}</div>`}).join('')}</div>`;
+  // T5
+  const V=cols(VIH);const b5=`<div class="scroll"><table>${head(VIH,'CSA','')}<tbody>${CSAS.map(c=>`<tr><th class="rl">${c.n}</th>${V.map(k=>nc(num(c.k,'t5','v',k))).join('')}</tr>`).join('')}</tbody><tfoot><tr><th class="rl tot" style="text-align:left">Total</th>${V.map(k=>`<td class="tot">${sumT('t5','v',k)}</td>`).join('')}</tr></tfoot></table></div>`;
+  // T6
+  const D=cols(DENT),ab=['PLATEAU','TREICH'],ya=['YAKRO'];
+  const r6=(lab,cs)=>['mil','civ'].map((r,i)=>`<tr>${i===0?`<th class="rl" rowspan="2">${lab}</th>`:''}<td class="n" style="text-align:left;font-weight:600">${r==='mil'?'Militaires':'Civils'}</td>${D.map(k=>nc(sumT('t6',r,k,cs))).join('')}</tr>`).join('');
+  const b6=`<div class="scroll"><table><thead><tr><th rowspan="2" class="rl" style="background:var(--head)">Site</th><th rowspan="2">Patients</th>${DENT.map(x=>`<th colspan="${x[1].length}">${x[0]}</th>`).join('')}</tr><tr>${DENT.map(x=>x[1].map(c=>`<th>${c[1]}</th>`).join('')).join('')}</tr></thead><tbody>${r6('Abidjan (Plateau + Treichville)',ab)}${r6('Yamoussoukro',ya)}</tbody><tfoot><tr><th class="rl tot" style="text-align:left">Total</th><td class="tot"></td>${D.map(k=>`<td class="tot">${sumT('t6','mil',k)+sumT('t6','civ',k)}</td>`).join('')}</tr></tfoot></table></div>`;
+  // T7
+  const b7=`<div class="scroll"><table><thead><tr><th class="rl" style="background:var(--head)">Activités</th><th>CSA</th><th>Commentaires</th><th>Observations</th></tr></thead><tbody>${PHA.map(([k,n])=>{const it=CSAS.map(c=>({c:c.n,com:val(c.k,['t7',k,'com'])||'',obs:val(c.k,['t7',k,'obs'])||''})).filter(x=>x.com||x.obs);return it.length?it.map((x,i)=>`<tr>${i===0?`<th class="rl" rowspan="${it.length}">${esc(n)}</th>`:''}<td class="n" style="text-align:left">${esc(x.c)}</td><td class="n" style="text-align:left;white-space:pre-wrap;min-width:220px">${esc(x.com)}</td><td class="n" style="text-align:left;white-space:pre-wrap;min-width:180px">${esc(x.obs)}</td></tr>`).join(''):`<tr><th class="rl">${esc(n)}</th><td class="n z" colspan="3" style="text-align:left">—</td></tr>`}).join('')}</tbody></table></div>`;
+  const notes=CSAS.map(c=>({c:c.n,t:val(c.k,['note'])})).filter(x=>x.t);
+  $('#sheet').innerHTML=`<div class="bar"><div><h2>Synthèse GR — ${esc(moisLabel(mois))}</h2><div class="state">${dbReady?'Mise à jour en direct dès qu’un centre saisit ou valide.':'Connexion à la base…'}</div></div><div class="acts">${abtn}</div></div><p class="state" id="expmsg" role="status"></p>${sb}
+  <div class="kpis">${K.map(k=>`<div class="kpi"><div class="v">${k[0]}</div><div class="l">${k[1]}</div>${k[2]?`<div class="d">${k[2]}</div>`:''}</div>`).join('')}</div>
+  <div class="duo"><div class="patho"><h2>Pathologies les plus fréquentes</h2><div class="legend">${CSAS.map((c,i)=>`<span><i style="background:var(--c${i+1})"></i>${c.n}</span>`).join('')}</div>${top.length?top.map(x=>`<div class="row"><span>${esc(x.n)}</span><span class="tr">${x.by.map((v,i)=>`<i style="width:${v/mx*100}%;background:var(--c${i+1})" title="${CSAS[i].n} : ${v}"></i>`).join('')}</span><span>${x.t}</span></div>`).join(''):'<p class="empty">Aucune pathologie saisie pour ce mois.</p>'}</div>
+  <div><h2>État de la saisie</h2><div class="csas" style="margin-top:10px">${st}</div></div></div>
+  ${sec(TABLES[0],`<div class="scroll"><table>${h1}<tbody>${b1}</tbody></table></div>`,R.t1)}
+  ${sec(TABLES[1],`<div class="scroll"><table>${h2}<tbody>${b2}</tbody></table></div>`,R.t2)}
+  ${sec(TABLES[2],summed(TABLES[2]),R.t3)}
+  ${sec(TABLES[3],b4,'')}
+  ${sec(TABLES[4],b5,R.t5)}
+  ${sec(TABLES[5],b6,R.t6)}
+  ${sec(TABLES[6],b7,'')}
+  ${sec(TABLES[7],summed(TABLES[7]),R.t8)}
+  ${notes.length?`<section class="tb"><div class="cap"><span class="no">Notes</span><h2>Observations des centres</h2></div><div class="evlist">${notes.map(x=>`<div><span class="w">${esc(x.c)}</span><br><span style="white-space:pre-wrap">${esc(x.t)}</span></div>`).join('')}</div></section>`:''}`;
+}
+async function synthClick(b){
+  const msg=$('#expmsg');
+  if(b.id==='exp')return exportDocx();
+  const a=b.id==='trans'?'transmettre':b.id==='untrans'?'annuler':b.id==='recu'?'recu':null;if(!a)return;
+  b.disabled=true;const{error}=await sb.rpc('rm_synthese',{p_mois:mois,p_action:a});
+  if(error){if(msg)msg.textContent=errMsg(error);b.disabled=false}else fetchMonth();
+}
+
+/* ---------- export Word ---------- */
+let dxP=null;
+function loadDocx(){if(window.docx)return Promise.resolve(window.docx);if(dxP)return dxP;dxP=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/docx@9.5.1/dist/index.iife.js';s.onload=()=>window.docx?ok(window.docx):ko(new Error('docx'));s.onerror=()=>{dxP=null;ko(new Error('load'))};document.head.appendChild(s)});return dxP}
+async function exportDocx(){
+  const msg=$('#expmsg');msg.textContent='Préparation du document…';
+  let X;try{X=await loadDocx()}catch(e){msg.textContent='Impossible de charger le générateur Word. Vérifiez la connexion puis réessayez.';return}
+  const{Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,AlignmentType,ShadingType,PageOrientation,BorderStyle}=X;
+  const F='Arial',W=15398,ml=moisLabel(mois),f=facts(),R=reads(f),P=cols(POP);
+  const p=(t,o={})=>new Paragraph({alignment:o.al,spacing:{before:o.b??0,after:o.a??80},keepNext:o.kn,children:[new TextRun({text:t,font:F,size:o.s||20,bold:o.bo,italics:o.it,underline:o.u?{}:undefined})]});
+  const cell=(t,o={})=>new TableCell({columnSpan:o.span,width:{size:o.w,type:WidthType.DXA},shading:o.h?{type:ShadingType.CLEAR,color:'auto',fill:'E7E4DF'}:undefined,children:String(t??'').split('\n').map(line=>new Paragraph({alignment:o.left?AlignmentType.LEFT:AlignmentType.CENTER,children:[new TextRun({text:line,font:F,size:o.s||16,bold:o.b||o.h})]}))});
+  // head1: [[label,span]], head2: labels[] (one per column), body: [[...]]
+  const table=(widths,head1,head2,body,opt={})=>{
+    const sum=widths.reduce((a,b)=>a+b,0),ws=widths.map(w=>Math.floor(w/sum*W));ws[ws.length-1]+=W-ws.reduce((a,b)=>a+b,0);
+    const rows=[];let ci=0;
+    rows.push(new TableRow({tableHeader:true,children:head1.map(([t,s])=>{const w=ws.slice(ci,ci+s).reduce((a,b)=>a+b,0);ci+=s;return cell(t,{span:s>1?s:undefined,w,h:true})})}));
+    if(head2)rows.push(new TableRow({tableHeader:true,children:head2.map((t,i)=>cell(t,{w:ws[i],h:true}))}));
+    body.forEach(r=>rows.push(new TableRow({children:r.map((t,i)=>cell(typeof t==='object'&&t!==null?t.t:t,{w:ws[i],left:(typeof t==='object'&&t?.l)||i===0||(opt.leftCols||[]).includes(i),b:typeof t==="object"&&t?.b}))})));
+    return new Table({width:{size:W,type:WidthType.DXA},columnWidths:ws,rows});
+  };
+  const cap=(n,t)=>p(`Tableau ${n} : ${t}`,{bo:true,s:20,b:240,a:100,kn:true});
+  const lect=t=>p('Analyse : '+t,{it:true,s:18,b:80,a:60});
+  const kids=[];
+  ['REPUBLIQUE DE CÔTE D’IVOIRE','GARDE REPUBLICAINE','BUREAU SANTE','No :            / GR/EM/BS'].forEach(t=>kids.push(p(t,{al:AlignmentType.CENTER,s:18,a:20})));
+  kids.push(p('RAPPORT D’ACTIVITES DES CENTRES DE SANTE DE LA GARDE REPUBLICAINE',{al:AlignmentType.CENTER,bo:true,s:30,b:360,a:80}));
+  kids.push(p(ml,{al:AlignmentType.CENTER,bo:true,s:24,a:240}));
+  kids.push(p('DESTINATAIRES :',{bo:true,u:true,s:18}));
+  ['- Commandant de la GR (01)','- Commandant en second de la GR (01)','- Médecins-chefs des Centres de Santé de la GR (03)','- Archive/Chrono (01)'].forEach(t=>kids.push(p(t,{s:18,a:20})));
+  const popH1=g=>g.map(x=>[x[0],x[1].length]),popH2=g=>g.flatMap(x=>x[1].map(c=>c[1]));
+  // T1
+  kids.push(cap(1,`LES ACTIVITES DE ROUTINE REALISEES DURANT LE MOIS DE ${ml}`));
+  const b1=[];for(const[rk,rn]of rowsOf(TABLES[0]))CSAS.forEach((c,i)=>b1.push([i===0?{t:rn,b:true}:'',c.n,...P.map(k=>num(c.k,'t1',rk,k)),{t:rsum(c.k,'t1',rk,P),b:true},i===0?{t:all(x=>rsum(x,'t1',rk,P)),b:true}:'']));
+  kids.push(table([3,2,...P.map(()=>1),1.4,1.4],[['ACTIVITES',1],['CSA',1],...popH1(POP),['EFFECTIF PAR CSA',1],['EFFECTIF TOTAL',1]],['','',...popH2(POP),'',''],b1,{leftCols:[1]}));kids.push(lect(R.t1));
+  // T2
+  kids.push(cap(2,`LES PATHOLOGIES RENCONTREES DURANT LE MOIS DE ${ml}`));
+  const b2=[];for(const[gn,rows]of T2ROWS){for(const[rk,rn]of rows)b2.push([`${rn}`,...P.map(k=>sumT('t2',rk,k)),...CSAS.map(c=>rsum(c.k,'t2',rk,P)),{t:all(c=>rsum(c,'t2',rk,P)),b:true}])}
+  kids.push(table([3.4,...P.map(()=>1),1,1,1,1.3],[['PATHOLOGIES',1],...popH1(POP),['EFFECTIF PAR CSA',3],['TOTAL',1]],['',...popH2(POP),'PLATEAU','TREICH','YAKRO',''],b2));kids.push(lect(R.t2));
+  // T3, T8
+  const sumTbl=(t,lab)=>{const U=cols(t.g),rs=rowsOf(t);const body=rs.map(([rk,rn])=>[rn,...U.map(k=>sumT(t.k,rk,k)),{t:all(c=>rsum(c,t.k,rk,U)),b:true}]);body.push([{t:'EFFECTIF TOTAL',b:true},...U.map(k=>({t:rs.reduce((s,[rk])=>s+sumT(t.k,rk,k),0),b:true})),{t:all(c=>rs.reduce((s,[rk])=>s+rsum(c,t.k,rk,U),0)),b:true}]);return table([3,...U.map(()=>1),1.3],[[lab,1],...popH1(t.g).map(([a,b])=>[a.toUpperCase(),b]),['EFFECTIF TOTAL',1]],['',...popH2(t.g),''],body)};
+  kids.push(cap(3,`LE(S) CAS DE DECES DEPLORE(S) AU MOIS DE ${ml}`));kids.push(sumTbl(TABLES[2],'CAUSES'));kids.push(lect(R.t3));
+  // T4
+  kids.push(cap(4,`LES ACTIVITES PONCTUELLES REALISEES DURANT LE MOIS DE ${ml}`));
+  const b4=[];for(const[k,n]of EVC)CSAS.forEach((c,i)=>{const L=(val(c.k,['t4',k])||[]).filter(e=>e&&(e.i||e.c));b4.push([i===0?{t:n.toUpperCase(),b:true}:'',c.n,L.length?L.map(e=>'- '+(e.i||'')).join('\n'):'RAS',L.map(e=>e.d||'').join('\n'),L.map(e=>e.c||'').join('\n')])});
+  kids.push(table([2.2,1.4,4,1.8,7],[['ACTIVITES',1],['CSA',1],['INTITULE',1],['DATES',1],['COMMENTAIRES',1]],null,b4,{leftCols:[1,2,3,4]}));
+  // T5
+  kids.push(cap(5,`LE RECAPITULATIF DES ACTIVITES DE PRISE EN CHARGE VIH REALISEES DURANT LE MOIS DE ${ml}`));
+  const V=cols(VIH);const b5=CSAS.map(c=>[c.n,...V.map(k=>num(c.k,'t5','v',k))]);b5.push([{t:'TOTAL',b:true},...V.map(k=>({t:sumT('t5','v',k),b:true}))]);
+  kids.push(table([2,...V.map((k,i)=>i>=12?1.5:1)],[['CSA',1],...popH1(VIH).map(([a,b])=>[a.toUpperCase(),b])],['',...popH2(VIH)],b5));kids.push(lect(R.t5));
+  // T6
+  kids.push(cap(6,`LES SOINS DENTAIRES REALISES DURANT LE MOIS DE ${ml}`));
+  const D=cols(DENT),b6=[];[['ABIDJAN',['PLATEAU','TREICH']],['YAKRO',['YAKRO']]].forEach(([lab,cs])=>['mil','civ'].forEach((r,i)=>b6.push([i===0?{t:lab,b:true}:'',r==='mil'?'MILITAIRES':'CIVILS',...D.map(k=>sumT('t6',r,k,cs))])));
+  b6.push([{t:'TOTAL',b:true},'',...D.map(k=>({t:sumT('t6','mil',k)+sumT('t6','civ',k),b:true}))]);
+  kids.push(table([1.6,1.6,...D.map(k=>['amal','comp','extr','decap','aut'].includes(k)?1.4:1)],[['SITE',1],['PATIENTS',1],...popH1(DENT).map(([a,b])=>[a.toUpperCase(),b])],['','',...popH2(DENT)],b6,{leftCols:[1]}));kids.push(lect(R.t6));
+  // T7
+  kids.push(cap(7,`LES ACTIVITES DU SERVICE PHARMACIE DURANT LE MOIS DE ${ml}`));
+  const b7=PHA.map(([k,n])=>{const it=CSAS.map(c=>({c:c.n,com:val(c.k,['t7',k,'com'])||'',obs:val(c.k,['t7',k,'obs'])||''})).filter(x=>x.com||x.obs);return[{t:n,b:true},it.map(x=>`${x.c} : ${x.com}`).join('\n'),it.filter(x=>x.obs).map(x=>`${x.c} : ${x.obs}`).join('\n')]});
+  kids.push(table([2.4,7,5],[['ACTIVITES',1],['COMMENTAIRES',1],['OBSERVATIONS',1]],null,b7,{leftCols:[1,2]}));
+  // T8
+  kids.push(cap(8,'L’ETAT DES GRANDS MALADES (patients réformés + patients en indisponibilité médicale de plus de six mois)'));kids.push(sumTbl(TABLES[7],'AFFECTIONS'));kids.push(lect(R.t8));
+  const notes=CSAS.map(c=>({c:c.n,t:val(c.k,['note'])})).filter(x=>x.t);
+  if(notes.length){kids.push(p('OBSERVATIONS DES CENTRES',{bo:true,u:true,b:240}));notes.forEach(x=>kids.push(p(`${x.c} : ${x.t}`,{s:18})))}
+  kids.push(p('CIRCUIT DE VALIDATION',{bo:true,u:true,b:240,kn:true}));
+  const SLt={brouillon:'En saisie',soumis:'Soumis au Médecin-chef',valide:'Validé',renvoye:'Renvoyé pour correction'};
+  kids.push(table([2,2.4,4,3,2.4],[['CSA',1],['STATUT',1],['SAISI PAR',1],['VALIDE PAR',1],['DATE DE VALIDATION',1]],null,CSAS.map(c=>{const d=docs[c.k]||{};return[c.n,SLt[stat(c.k)]||'',contribs(c.k).map(nm).filter(Boolean).join(', '),nm(d.validePar),stat(c.k)==='valide'?fdt(d.valideLe):'']}),{leftCols:[1,2,3,4]}));
+  kids.push(p('Abidjan, le ……………………………',{al:AlignmentType.RIGHT,b:360}));
+  const doc=new Document({styles:{default:{document:{run:{font:F,size:20}}}},sections:[{properties:{page:{size:{width:11906,height:16838,orientation:PageOrientation.LANDSCAPE},margin:{top:720,bottom:720,left:720,right:720}}},children:kids}]});
+  try{const blob=await Packer.toBlob(doc);msg.textContent='Document prêt — confirmez le téléchargement.';const r=await dl.save({filename:`Rapport_CSA_GR_${mois}.docx`,data:blob});msg.textContent=r.status==='delivered'?'Document envoyé.':'Rapport téléchargé.'}
+  catch(e){msg.textContent=e&&e.code==='declined'?'Téléchargement annulé.':e&&e.code==='host_unavailable'?'Cette application ne peut pas enregistrer de fichier : ouvrez la page dans un navigateur ou sur ordinateur.':'Le téléchargement n’a pas abouti. Réessayez.'}
+}
+
+/* ---------- démarrage ---------- */
+(async()=>{
+  if(!window.supabase){$('#sheet').innerHTML='<div class="note">Impossible de charger l’application : vérifiez la connexion internet puis rechargez la page.</div>';return}
+  sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
+  sb.auth.onAuthStateChange((ev,s)=>{if(ev==='PASSWORD_RECOVERY'){recovery=true;session=s;authMode='reset';authMsg='';renderAuth();return}setTimeout(()=>applySession(s),0)});
+  try{const{data}=await sb.auth.getSession();if(!recovery)applySession(data.session)}catch(e){renderAuth()}
+})();
+}
+</script></body></html>

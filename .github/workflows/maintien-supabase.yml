@@ -1,0 +1,26 @@
+# Garde la base Supabase active (l'offre gratuite met en pause un projet sans activité pendant 7 jours).
+name: Maintien de la base
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Interroger la base
+        run: |
+          curl -fsS -X POST "https://wsnehnempnexzxzuklbv.supabase.co/rest/v1/rpc/rm_ping" \
+            -H "apikey: sb_publishable_FKlt6IevUM0nceNw13qiMA_OxMponku" \
+            -H "Content-Type: application/json" -d '{}'
+      - uses: actions/checkout@v4
+      - name: Battement mensuel du dépôt (GitHub désactive les tâches planifiées après 60 jours sans activité)
+        run: |
+          if [ "$(date -u +%d)" = "01" ] && [ "$(date -u +%H)" -lt 6 ]; then
+            date -u +%Y-%m-%dT%H:%MZ > .maintien
+            git config user.name "maintien-auto"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add .maintien && git commit -m "Maintien mensuel" && git push
+          fi
