@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rapport mensuel CSA-GR</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -97,6 +97,53 @@ td.n.z{color:var(--mute)}
 .evlist .w{font-weight:700;font-size:12px;color:var(--mute)}
 .load{color:var(--mute);font-size:14px}
 footer{color:var(--mute);font-size:13px;padding-top:14px}
+.steps{display:flex;gap:6px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
+.steps::-webkit-scrollbar{display:none}
+.steps button{flex:none;min-width:40px;height:40px;padding:0 12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:800;font-size:14px;border-radius:20px;cursor:pointer}
+.steps button.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.steps button.on{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--ink)}
+.stepnav{display:none}
+h1 .sm{display:none}
+@media(max-width:760px){h1 .sm{display:inline}}
+.rc{border:1.5px solid var(--line);border-radius:8px;padding:10px 12px 12px;margin:0 0 10px;background:var(--panel)}
+.rh{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.rh>b{font-size:15px;line-height:1.25}
+.rt{font-size:12px;color:var(--mute);white-space:nowrap}.rt b{font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums;margin-left:4px}
+.gl{font-size:11px;font-weight:800;color:var(--mute);margin:10px 0 4px}
+.rgw{display:flex;flex-wrap:wrap;column-gap:6px}
+.grp2{flex:0 0 calc((100% - 18px) / 4 * var(--n) + 6px * (var(--n) - 1));min-width:0}
+.gl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gi{display:grid;gap:6px}
+.gi label{display:grid;gap:3px;font-size:11px;line-height:1.15;color:var(--mute);text-align:center;align-content:end}
+.gi input{height:46px;width:100%;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;font-size:19px;font-weight:600;text-align:center;padding:0;font-variant-numeric:tabular-nums}
+.gi input:focus{outline:none;border-color:var(--brick);background:var(--panel);box-shadow:0 0 0 3px light-dark(#f6d5cd,#4a2a22)}
+.gi input:disabled{opacity:.6}
+.cg{font-size:13px;font-weight:800;color:var(--brick);margin:16px 0 8px}
+.tot2{display:flex;justify-content:space-between;align-items:center;background:var(--head)}.tot2 b:last-child{font-size:19px;font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+  header.band{padding-top:12px}
+  header.band h1{font-size:20px}
+  header .sub{display:none}
+  h1 .lg{display:none}
+  .top{gap:8px 12px;align-items:center}
+  label.m{grid-template-columns:auto auto;align-items:center;gap:8px;font-size:12px}
+  input[type=month]{min-height:38px;padding:4px 8px;font-size:15px}
+  .me{margin-top:8px}.me .who{font-size:12px;gap:6px 10px}.me .who .btn{min-height:32px;padding:4px 10px;font-size:13px}
+  nav.tabs{margin-top:12px}nav.tabs a{padding:9px 14px}
+  .sheet{padding:12px}
+  .sheet.saisie{padding-bottom:96px}
+  .sheet.saisie section.tb[data-step]:not(.cur){display:none}
+  .sheet.saisie section.tb{border-bottom:0;padding-top:12px}
+  .bar{padding-bottom:10px}.bar h2{font-size:17px}.state{font-size:13px}
+  .sheet.saisie .steps{position:sticky;top:0;z-index:5;background:var(--panel);margin:0 -12px;padding:8px 12px;border-bottom:1px solid var(--line)}
+  .stepnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;gap:8px;align-items:center;justify-content:space-between;background:var(--panel);border-top:2px solid var(--ink);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+  .stepnav span{flex:1;text-align:center;font-size:12px;font-weight:700;color:var(--mute)}
+  .stepnav .btn{min-height:44px;padding:8px 14px}
+  footer{display:none}
+  .sheet.saisie #act{display:none}
+  .sheet.saisie .bar{flex-direction:column;align-items:stretch}
+  .me .who span{flex:1 1 200px}
+}
 .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .note.ok{border-left-color:var(--ok)}
 .me{margin-top:12px}.me .who{margin:0;font-size:14px;color:var(--mute)}.me .who b{color:var(--ink)}
@@ -120,7 +167,7 @@ table.team td{padding:6px 10px;text-align:left}table.team th{text-align:left;pad
 <header class="band" style="padding-bottom:0"><div class="wrap">
   <div class="top">
     <div>
-      <h1>Rapport mensuel des centres de santé</h1>
+      <h1><span class="lg">Rapport mensuel des centres de santé</span><span class="sm">Rapport mensuel · CSA-GR</span></h1>
       <p class="sub">Garde Républicaine — Bureau Santé · saisie partagée Plateau, Treichville, Yamoussoukro</p>
     </div>
     <label class="m" for="mois" id="mlab">Mois du rapport<input type="month" id="mois"></label>
@@ -202,7 +249,7 @@ function tabs(){
   const nd=Object.keys(dem).length;
   $('#tabs').innerHTML=CSAS.map(c=>`<a href="#${c.h}" ${view===c.h?'aria-current="page"':''}>${c.n}<span class="dot ${st(c.k)}" aria-hidden="true"></span></a>`).join('')+`<a href="#synthese" ${view==='synthese'?'aria-current="page"':''}>Synthèse GR</a>`+(isOwn?`<a href="#equipe" ${view==='equipe'?'aria-current="page"':''}>Équipe${nd?` <span class="cnt">${nd}</span>`:''}</a>`:'');
 }
-function route(){const h=location.hash.slice(1);view=(h==='synthese'||csaOf(h)||(h==='equipe'&&isOwn))?h:'plateau';boxFor=null;tabs();render();try{$('#tabs [aria-current]')?.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}}
+function route(){step=0;const h=location.hash.slice(1);view=(h==='synthese'||csaOf(h)||(h==='equipe'&&isOwn))?h:'plateau';boxFor=null;tabs();render();try{$('#tabs [aria-current]')?.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}}
 window.addEventListener('hashchange',()=>{routed=true;if(!db)return;route()});
 $('#mois').addEventListener('change',e=>{if(!/^\d{4}-\d{2}$/.test(e.target.value))return;flushAll();mois=e.target.value;try{localStorage.setItem('gr_mois',mois)}catch(x){}subscribe()});
 
@@ -210,7 +257,21 @@ $('#mois').addEventListener('change',e=>{if(!/^\d{4}-\d{2}$/.test(e.target.value
 function head(g,left,extra){
   return `<thead><tr><th rowspan="2" class="rl" style="background:var(--head)">${left}</th>${g.map(x=>`<th colspan="${x[1].length}">${esc(x[0])}</th>`).join('')}${extra?`<th rowspan="2">${extra}</th>`:''}</tr><tr>${g.map(x=>x[1].map(c=>`<th>${esc(c[1])}</th>`).join('')).join('')}</tr></thead>`;
 }
+const MQ=matchMedia('(max-width:760px)');let mob=MQ.matches,step=0;
+try{MQ.addEventListener('change',e=>{mob=e.matches;formKey='';render()})}catch(e){}
+function cardsHTML(t,c){
+  const dis=lock?'disabled':'';let h='';
+  for(const [gn,rows] of t.rows){
+    if(gn)h+=`<h3 class="cg">${esc(gn)}</h3>`;
+    for(const [rk,rn] of rows){
+      h+=`<div class="rc"><div class="rh"><b>${esc(rn)}</b>${t.rt?`<span class="rt">${esc(t.rt)} <b data-rt="${t.k}.${rk}"></b></span>`:''}</div><div class="rgw">${t.g.map(([gl,cs])=>`<div class="grp2" style="--n:${cs.length}"><div class="gl">${esc(gl)}</div><div class="gi" style="grid-template-columns:repeat(${cs.length},minmax(0,1fr))">${cs.map(([k,l])=>`<label><span>${esc(l)}</span><input inputmode="numeric" enterkeyhint="next" autocomplete="off" data-p="${t.k}.${rk}.${k}" aria-label="${esc(rn)} – ${esc(gl)} ${esc(l)}" ${dis}></label>`).join('')}</div></div>`).join('')}</div></div>`;
+    }
+  }
+  if(t.ct&&t.rt)h+=`<div class="rc tot2"><b>Total du tableau</b><b data-gt="${t.k}"></b></div>`;
+  return h+(t.k==='t5'?'<p class="warn" id="vihw" hidden></p>':'');
+}
 function gridHTML(t,c){
+  if(mob)return cardsHTML(t,c);
   const ks=cols(t.g),dis=lock?'disabled':'';
   let b='';
   for(const [gn,rows] of t.rows){
@@ -245,18 +306,20 @@ function why(c){
   return'';
 }
 function render(){
+  $('#sheet').classList.toggle('saisie',!!(db&&!recovery&&csaOf(view)));
   if(recovery){renderAuth();return}
   if(!db){if(sb&&!session)renderAuth();return}
   if(view==='synthese'){formKey='';renderSynth();return}
   if(view==='equipe'){formKey='';renderTeam();return}
-  const c=csaOf(view).k,ed=canEdit(c),key=view+'|'+mois+'|'+ed+'|'+stat(c)+'|'+!!mine();lock=!ed;
+  const c=csaOf(view).k,ed=canEdit(c),key=view+'|'+mois+'|'+ed+'|'+stat(c)+'|'+!!mine()+'|'+mob;lock=!ed;
   if(formKey!==key){
     formKey=key;const ae=document.activeElement;if(ae&&ae!==document.body&&$('#sheet').contains(ae))ae.blur();
     const w=ed?'':why(c);
     $('#sheet').innerHTML=`<div class="bar"><div><h2>CSA ${esc(csaOf(view).n)} — ${esc(moisLabel(mois))}</h2><div class="state" id="state"></div></div><div id="act" class="acts"></div></div><div id="box"></div><div id="motifn"></div>${w?`<div class="note">${esc(w)}</div>`:''}<div id="hist"></div>`+
-    TABLES.map(t=>`<section class="tb" id="sec-${t.k}"><div class="cap"><span class="no">Tableau ${t.n}</span><div><h2>${esc(t.t)}</h2>${t.s?`<small>${esc(t.s)}</small>`:''}</div></div>${t.type==='ev'?`<div id="evbox">${evHTML(c)}</div>`:t.type==='ph'?phHTML():gridHTML(t,c)}</section>`).join('')+
-    `<section class="tb"><div class="cap"><span class="no">Note</span><h2>Observations du centre</h2></div><label class="fld">Difficultés, besoins, faits marquants du mois<textarea data-p="note" ${lock?'disabled':''} style="min-height:90px"></textarea></label></section>`;
-    renderBox();
+    `<div class="steps" id="steps" role="navigation" aria-label="Tableaux du rapport">${TABLES.map((t,i)=>`<button type="button" data-go="${i}" title="Tableau ${t.n} : ${esc(t.t)}">${t.n}</button>`).join('')}<button type="button" data-go="8" title="Observations du centre">Note</button></div>`+
+    TABLES.map((t,i)=>`<section class="tb" data-step="${i}" id="sec-${t.k}"><div class="cap"><span class="no">Tableau ${t.n}</span><div><h2>${esc(t.t)}</h2>${t.s?`<small>${esc(t.s)}</small>`:''}</div></div>${t.type==='ev'?`<div id="evbox">${evHTML(c)}</div>`:t.type==='ph'?phHTML():gridHTML(t,c)}</section>`).join('')+
+    `<section class="tb" data-step="8" id="sec-note"><div class="cap"><span class="no">Note</span><h2>Observations du centre</h2></div><label class="fld">Difficultés, besoins, faits marquants du mois<textarea data-p="note" ${lock?'disabled':''} style="min-height:90px"></textarea></label><div id="act2" class="acts" style="margin-top:14px"></div></section><nav class="stepnav" id="stepnav"><button type="button" class="btn ghost sm" data-stepgo="-1">‹ Précédent</button><span id="steplbl"></span><button type="button" class="btn sm" data-stepgo="1">Suivant ›</button></nav>`;
+    renderBox();applyStep();
   }
   fill(c);
 }
@@ -276,6 +339,19 @@ function totals(c){
     chk('dmh','rmhn','rmhp','Militaires H');chk('dmf','rmfn','rmfp','Militaires F');chk('dch','rchn','rchp','Civils H');chk('dcf','rcfn','rcfp','Civils F');
     w.hidden=!m.length;w.textContent=m.length?'À vérifier — '+m.join(' · '):''}
 }
+function tdone(c,t){const d=val(c,[t.k]);if(!d)return false;
+  if(t.type==='ev')return EVC.some(([k])=>(d[k]||[]).some(e=>e&&(e.i||e.c)));
+  if(t.type==='ph')return Object.values(d).some(x=>x&&(x.com||x.obs));
+  return Object.values(d).some(r=>r&&Object.values(r).some(v=>typeof v==='number'))}
+function applyStep(){
+  const secs=[...document.querySelectorAll('#sheet section.tb[data-step]')];if(!secs.length)return;
+  step=Math.max(0,Math.min(step,secs.length-1));
+  secs.forEach(x=>x.classList.toggle('cur',+x.dataset.step===step));
+  document.querySelectorAll('#steps [data-go]').forEach(b=>{b.classList.toggle('on',+b.dataset.go===step);if(+b.dataset.go===step&&mob)try{b.scrollIntoView({block:'nearest',inline:'center'})}catch(e){}});
+  const l=$('#steplbl');if(l)l.textContent=step<8?`Tableau ${step+1} sur 8`:'Observations et envoi';
+  const pv=$('#stepnav [data-stepgo="-1"]'),nx=$('#stepnav [data-stepgo="1"]');if(pv)pv.disabled=step===0;if(nx)nx.disabled=step>=secs.length-1;
+}
+function goStep(n){step=n;applyStep();const ae=document.activeElement;if(mob){if(ae&&ae.blur)ae.blur();const st=$('#steps');if(st)window.scrollTo({top:Math.max(0,st.getBoundingClientRect().top+window.scrollY-4)})}else{const sec=document.querySelector(`#sheet section.tb[data-step="${n}"]`);if(sec)sec.scrollIntoView({behavior:'smooth',block:'start'})}}
 function filled(c){let n=0;for(const t of TABLES){const d=val(c,[t.k]);if(!d)continue;
   if(t.type==='ev'){if(EVC.some(([k])=>(d[k]||[]).some(e=>e&&(e.i||e.c))))n++}
   else if(t.type==='ph'){if(Object.values(d).some(x=>x&&(x.com||x.obs)))n++}
@@ -297,6 +373,8 @@ function status(c){
   s.innerHTML=`${badge(c)} &nbsp;${filled(c)}/8 tableaux renseignés · ${line}`;
   const A=actions(c);const ah=A.map(([k,l,g])=>`<button class="btn ${g}" data-act="${k}">${l}</button>`).join('');
   if(a.dataset.h!==ah){a.innerHTML=ah;a.dataset.h=ah}
+  const a2=$('#act2');if(a2&&a2.dataset.h!==ah){a2.innerHTML=ah;a2.dataset.h=ah}
+  TABLES.forEach((t,i)=>{const b=document.querySelector(`#steps [data-go="${i}"]`);if(b)b.classList.toggle('done',tdone(c,t))});{const b=document.querySelector('#steps [data-go="8"]');if(b)b.classList.toggle('done',!!val(c,['note']))}
   const mn=$('#motifn');if(mn){const st=stat(c),m=val(c,['motif']);const h=st==='renvoye'?`<div class="note"><b>Renvoyé pour correction</b> le ${esc(fdt(val(c,['renvoyeLe'])))} par ${esc(who(val(c,['renvoyePar'])))}${m?` — motif : ${esc(m)}`:''}</div>`:'';if(mn.dataset.h!==h){mn.innerHTML=h;mn.dataset.h=h}}
   const hs=$('#hist');if(hs){const cs=contribs(c),H=histList(c);
     const h=(cs.length||H.length)?`<details class="hist"><summary>Saisie par : ${cs.length?cs.map(x=>esc(who(x))).join(', '):'—'}${H.length?` · Historique (${H.length})`:''}</summary><ol>${H.map(e=>`<li><span>${esc(fdt(e.t))}</span> ${esc(HL[e.a]||e.a)} — ${esc(who(e.u))}${e.m?` <i>« ${esc(e.m)} »</i>`:''}</li>`).join('')||'<li>Aucune étape de validation pour le moment.</li>'}</ol></details>`:'';
@@ -311,6 +389,7 @@ function renderBox(){
   const b=$('#box');if(!b)return;if(!boxFor){b.innerHTML='';return}
   const c=csaOf(view)?.k,[t,sub,needM]=BOX[boxFor],n=c?filled(c):8;
   b.innerHTML=`<div class="confirm"><b>${esc(t)}</b>${boxErr?`<p class="warn">${esc(boxErr)}</p>`:''}<p>${esc(sub)}${(boxFor==='soumettre'||boxFor.startsWith('valider'))&&n<8?` Attention : ${8-n} tableau(x) sur 8 sont vides (ils seront lus comme « RAS »).`:''}</p>${needM?'<label class="fld">Motif<textarea id="motif" style="min-height:70px"></textarea></label>':''}<div class="acts"><button class="btn" data-act="ok">Confirmer</button><button class="btn ghost" data-act="cancel">Annuler</button></div></div>`;
+  try{b.scrollIntoView({block:'center'})}catch(e){}
   (needM?$('#motif'):b.querySelector('[data-act=ok]'))?.focus();
 }
 function errMsg(e){const m=(e&&e.message)||'';return /fetch|network|Failed to/i.test(m)?'Connexion impossible : vérifiez internet puis réessayez.':(m||'Action impossible pour le moment.')}
@@ -340,6 +419,8 @@ sheet.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(view==='synthese'){synthClick(b);return}
   if(view==='equipe'){teamClick(b);return}
+  if(b.dataset.go!=null){goStep(+b.dataset.go);return}
+  if(b.dataset.stepgo){goStep(step+ +b.dataset.stepgo);return}
   const c=csaOf(view).k,act=b.dataset.act;
   if(act==='ok'){const k=boxFor;if(!k)return;const m=$('#motif')?.value.trim()||'';if(BOX[k][2]&&!m){$('#motif').focus();return}transition(c,k,m);return}
   if(act==='cancel'){boxFor=null;boxErr='';renderBox();return}
@@ -347,6 +428,11 @@ sheet.addEventListener('click',e=>{
   if(lock)return;
   if(b.dataset.add){const k=b.dataset.add;const L=clone(val(c,['t4',k])||[]);L.push({i:'',d:'',c:''});put(c,['t4',k],L);const box=$('#evbox');box.innerHTML=evHTML(c);box.dataset.sig=EVC.map(([q])=>(val(c,['t4',q])||[]).length).join(',');const ins=box.querySelectorAll(`[data-evc="${k}"] input[data-ev$="|i"]`);ins[ins.length-1]?.focus()}
   if(b.dataset.del){const[k,i]=b.dataset.del.split('|');const L=clone(val(c,['t4',k])||[]);L.splice(+i,1);put(c,['t4',k],L);const box=$('#evbox');box.innerHTML=evHTML(c);box.dataset.sig=EVC.map(([q])=>(val(c,['t4',q])||[]).length).join(',')}
+});
+sheet.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||!e.target.matches('input[data-p],input[data-ev]'))return;e.preventDefault();
+  const sec=e.target.closest('section')||sheet;const L=[...sec.querySelectorAll('input[data-p]:not([disabled]),input[data-ev]:not([disabled])')];const i=L.indexOf(e.target);
+  if(i>=0&&i<L.length-1){L[i+1].focus();try{L[i+1].select()}catch(x){}}else e.target.blur();
 });
 sheet.addEventListener('focusout',e=>{if(csaOf(view)&&e.target.matches('input[data-p],input[data-ev],textarea[data-p],textarea[data-ev]')){const id=docId(mois,csaOf(view).k);if(pend[id])flush(id)}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flushAll()});
@@ -405,6 +491,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&db)fetchM
 
 /* ---------- connexion ---------- */
 function renderAuth(){
+  $('#sheet').classList.remove('saisie');
   $('#tabs').innerHTML='';$('#me').innerHTML='';meHTML='';const ml=$('#mlab');if(ml)ml.hidden=true;
   const F={
    login:`<h2>Connexion</h2><p class="sub">Accès réservé aux personnels des CSA de la Garde Républicaine.</p><label class="fld">Adresse e-mail<input id="ae" type="email" autocomplete="email" required></label><label class="fld">Mot de passe<input id="ap" type="password" data-pw autocomplete="current-password" required></label><label class="show"><input type="checkbox" class="showpw"> Afficher le mot de passe</label><button class="btn">Se connecter</button><p class="links"><button type="button" class="lnk" data-m="signup">Créer un compte</button> · <button type="button" class="lnk" data-m="forgot">Mot de passe oublié</button></p>`,
