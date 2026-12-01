@@ -216,7 +216,7 @@ const SB_URL='https://wsnehnempnexzxzuklbv.supabase.co',SB_KEY='sb_publishable_F
 let sb=null,session=null,db=null,me=null,ro=false,dbReady=false,isOwn=false,lock=true,lockPh=true,myProf=null,recovery=false;
 const dl={save:async({filename,data})=>{const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return{status:'saved'}}};
 let mois,view='plateau',docs={},pend={},inflight={},saving={},timers={},chan=null,loadTimer=null,pollT=null,fetchT=null,names={},saveState={},refusMsg={};
-let cfg={},cfgLoaded=false,dem={},synth={},boxFor=null,boxErr='',meHTML='',authMode='login',authMsg='',authNeedMfa=false,rev={},autoJoin=false;
+let lastEmail='',cfg={},cfgLoaded=false,dem={},synth={},boxFor=null,boxErr='',meHTML='',authMode='login',authMsg='',authNeedMfa=false,rev={},autoJoin=false;
 const VIEWS=['plateau','treichville','yamoussoukro','pharmacie','synthese','equipe'];
 let routed=VIEWS.includes(location.hash.slice(1));
 const ROLES={saisie:'Agent de saisie',mc:'Médecin-chef',pha:'Pharmacien chef GR',col:'Chargé de la collecte (Bureau Santé)',chef:'Chef Bureau Santé'};
@@ -512,15 +512,16 @@ function renderAuth(){
   $('#sheet').classList.remove('saisie');
   $('#tabs').innerHTML='';$('#me').innerHTML='';meHTML='';const ml=$('#mlab');if(ml)ml.hidden=true;
   const F={
-   login:`<h2>Connexion</h2><p class="sub">Accès réservé aux personnels des CSA de la Garde Républicaine.</p><label class="fld">Adresse e-mail<input id="ae" type="email" autocomplete="email" required></label><label class="fld">Mot de passe<input id="ap" type="password" data-pw autocomplete="current-password" required></label><label class="show"><input type="checkbox" class="showpw"> Afficher le mot de passe</label><button class="btn">Se connecter</button><p class="links"><button type="button" class="lnk" data-m="signup">Créer un compte</button> · <button type="button" class="lnk" data-m="forgot">Mot de passe oublié</button></p>`,
+   login:`<h2>Connexion</h2><p class="sub">Accès réservé aux personnels des CSA de la Garde Républicaine.</p><label class="fld">Adresse e-mail<input id="ae" type="email" autocomplete="email" required></label><label class="fld">Mot de passe<input id="ap" type="password" data-pw autocomplete="current-password" required></label><label class="show"><input type="checkbox" class="showpw"> Afficher le mot de passe</label><button class="btn">Se connecter</button><p class="links" id="aresend" hidden><button type="button" class="lnk" id="resend">Renvoyer l’e-mail de confirmation</button></p><p class="links"><button type="button" class="lnk" data-m="signup">Créer un compte</button> · <button type="button" class="lnk" data-m="forgot">Mot de passe oublié</button></p>`,
    signup:`<h2>Créer un compte</h2><p class="sub">Après l’inscription, confirmez votre adresse avec le lien reçu par e-mail, puis connectez-vous : les agents de saisie peuvent saisir immédiatement.</p><label class="fld">Grade et nom<input id="an" autocomplete="name" required placeholder="ex. Adjudant KONÉ Awa"></label><label class="fld">Fonction<select id="af"><option value="saisie">Agent de saisie (infirmier major / infirmier)</option><option value="mc">Médecin-chef</option><option value="pha">Pharmacien chef GR</option><option value="chef">Chef Bureau Santé</option></select></label><label class="fld" id="acw">Centre<select id="ac">${CSAS.map(c=>`<option value="${c.k}">CSA ${c.n}</option>`).join('')}</select></label><label class="fld">Adresse e-mail<input id="ae" type="email" autocomplete="email" required></label><label class="fld">Mot de passe (8 caractères minimum)<input id="ap" type="password" data-pw autocomplete="new-password" minlength="8" required></label><label class="fld">Confirmer le mot de passe<input id="ap2" type="password" data-pw autocomplete="new-password" minlength="8" required></label><label class="show"><input type="checkbox" class="showpw"> Afficher les mots de passe</label><button class="btn">Créer mon compte</button><p class="links"><button type="button" class="lnk" data-m="login">J’ai déjà un compte</button></p>`,
    forgot:`<h2>Mot de passe oublié</h2><p class="sub">Vous recevrez un lien par e-mail pour choisir un nouveau mot de passe.</p><label class="fld">Adresse e-mail<input id="ae" type="email" autocomplete="email" required></label><button class="btn">Envoyer le lien</button><p class="links"><button type="button" class="lnk" data-m="login">Retour à la connexion</button></p>`,
    reset:`<h2>Nouveau mot de passe</h2><p class="sub">Choisissez votre nouveau mot de passe pour terminer la réinitialisation.</p><label class="fld">Nouveau mot de passe (8 caractères minimum)<input id="ap" type="password" data-pw autocomplete="new-password" minlength="8" required></label><label class="show"><input type="checkbox" class="showpw"> Afficher le mot de passe</label>${authNeedMfa?'<label class="fld">Code à 6 chiffres de votre application d’authentification<input id="mfa" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>':''}<button class="btn">Enregistrer</button>`};
-  $('#sheet').innerHTML=`<form class="auth" id="auth">${F[authMode]}<p class="${/^Compte créé|^Si un compte|^Mot de passe modifié/.test(authMsg)?'okmsg':'warn'}" id="amsg" role="status">${esc(authMsg)}</p></form>`;
+  $('#sheet').innerHTML=`<form class="auth" id="auth">${F[authMode]}<p class="${/^Compte créé|^Si un compte|^Mot de passe modifié|^E-mail de confirmation renvoyé/.test(authMsg)?'okmsg':'warn'}" id="amsg" role="status">${esc(authMsg)}</p></form>`;
+  {const ae=$('#ae');if(ae&&authMode==='login'&&lastEmail)ae.value=lastEmail;const rs=$('#aresend');if(rs)rs.hidden=!(authMode==='login'&&/^Compte créé|non confirmée|^E-mail de confirmation renvoyé/.test(authMsg))}
 }
 function authErr(e){const m=(e&&e.message)||'';
   if(/Invalid login/i.test(m))return'Adresse e-mail ou mot de passe incorrect.';
-  if(/not confirmed/i.test(m))return'Adresse e-mail non confirmée : ouvrez le lien reçu par e-mail, puis reconnectez-vous.';
+  if(/not confirmed/i.test(m))return'Adresse e-mail non confirmée : ouvrez le lien reçu par e-mail (regardez aussi dans « Spam »), puis reconnectez-vous. Rien reçu ? Cliquez sur « Renvoyer l’e-mail de confirmation ».';
   if(/Signups not allowed|signup is disabled/i.test(m))return'Les inscriptions sont fermées : contactez le Bureau Santé.';
   if(/rate limit|too many/i.test(m))return'Trop de demandes en peu de temps : réessayez dans une heure.';
   if(/already registered|already exists/i.test(m))return'Un compte existe déjà avec cette adresse : connectez-vous avec votre mot de passe habituel.';
@@ -531,7 +532,7 @@ const appUrl=()=>location.origin+location.pathname;
 document.addEventListener('submit',async e=>{
   if(e.target.id!=='auth')return;e.preventDefault();
   const b=e.target.querySelector('button.btn');if(b)b.disabled=true;
-  const v=id=>($('#'+id)?.value||'').trim(),setMsg=t=>{authMsg=t;const el=$('#amsg');if(el){el.textContent=t;el.className=/^Compte créé|^Si un compte|^Mot de passe modifié/.test(t)?'okmsg':'warn'}};
+  const v=id=>($('#'+id)?.value||'').trim(),setMsg=t=>{authMsg=t;const el=$('#amsg');if(el){el.textContent=t;el.className=/^Compte créé|^Si un compte|^Mot de passe modifié|^E-mail de confirmation renvoyé/.test(t)?'okmsg':'warn'}const rs=$('#aresend');if(rs)rs.hidden=!(authMode==='login'&&/non confirmée/.test(t))};
   try{
     if(authMode==='login'){const{error}=await sb.auth.signInWithPassword({email:v('ae'),password:$('#ap').value});if(error)setMsg(authErr(error));else authMsg=''}
     else if(authMode==='signup'){
@@ -540,7 +541,7 @@ document.addEventListener('submit',async e=>{
       const email=v('ae'),fn=$('#af').value,ce=(fn==='chef'||fn==='pha')?null:$('#ac').value;const{data,error}=await sb.auth.signUp({email,password:$('#ap').value,options:{data:{nom:v('an'),fonction:fn,csa:ce},emailRedirectTo:appUrl()}});
       if(error){setMsg(authErr(error));return}
       if(data.session){authMsg='';return}
-      authMode='login';authMsg=`Compte créé. Ouvrez le lien de confirmation envoyé à ${email} (pensez aux courriers indésirables), puis connectez-vous ici. Si cette adresse avait déjà un compte, connectez-vous directement avec votre mot de passe habituel.`;renderAuth();
+      lastEmail=email;authMode='login';authMsg=`Compte créé. Ouvrez le lien de confirmation envoyé à ${email} (pensez aux courriers indésirables), puis connectez-vous ici. Si cette adresse avait déjà un compte, connectez-vous directement avec votre mot de passe habituel.`;renderAuth();
     }
     else if(authMode==='forgot'){const{error}=await sb.auth.resetPasswordForEmail(v('ae'),{redirectTo:appUrl()});if(error)setMsg(authErr(error));else setMsg('Si un compte existe pour cette adresse, un lien vient d’être envoyé par e-mail.')}
     else if(authMode==='reset'){
@@ -557,6 +558,11 @@ document.addEventListener('submit',async e=>{
   }catch(x){setMsg(errMsg(x))}
   finally{if(b)b.disabled=false}
 });
+document.addEventListener('click',async e=>{if(e.target.id!=='resend')return;const email=($('#ae')?.value||'').trim(),el=$('#amsg');
+  if(!/.+@.+\..+/.test(email)){if(el){el.className='warn';el.textContent='Saisissez d’abord votre adresse e-mail ci-dessus.'}$('#ae')?.focus();return}
+  e.target.disabled=true;try{const{error}=await sb.auth.resend({type:'signup',email,options:{emailRedirectTo:appUrl()}});
+    if(el){if(error){el.className='warn';el.textContent=/rate|seconds|too many/i.test(error.message||'')?'Patientez une minute avant de redemander un e-mail.':authErr(error)}else{lastEmail=email;el.className='okmsg';el.textContent=`E-mail de confirmation renvoyé à ${email}. Regardez aussi dans « Spam » / « Courrier indésirable » et « Promotions ».`}}}
+  catch(x){if(el){el.className='warn';el.textContent=errMsg(x)}}finally{setTimeout(()=>{e.target.disabled=false},30000)}});
 document.addEventListener('click',e=>{const m=e.target.closest('[data-m]');if(m&&$('#auth')){authMode=m.dataset.m;authMsg='';renderAuth();$('#ae')?.focus()}});
 function applySession(s){
   if(recovery){session=s;return}
