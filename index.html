@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rapport mensuel CSA-GR</title>
+<link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -104,6 +105,8 @@ footer{color:var(--mute);font-size:13px;padding-top:14px}
 .steps button.on{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--ink)}
 .stepnav{display:none}
 h1 .sm{display:none}
+.brand{display:flex;align-items:center;gap:14px}.brand .logo{width:64px;height:64px;flex:none}
+.auth .alogo{width:96px;height:96px;margin:4px 0 2px}
 @media(max-width:760px){h1 .sm{display:inline}}
 .rc{border:1.5px solid var(--line);border-radius:8px;padding:10px 12px 12px;margin:0 0 10px;background:var(--panel)}
 .rh{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
@@ -124,6 +127,7 @@ h1 .sm{display:none}
   header.band{padding-top:12px}
   header.band h1{font-size:20px}
   header .sub{display:none}
+  .brand{gap:10px}.brand .logo{width:38px;height:38px}
   h1 .lg{display:none}
   .top{gap:8px 12px;align-items:center}
   label.m{grid-template-columns:auto auto;align-items:center;gap:8px;font-size:12px}
@@ -166,10 +170,10 @@ table.team td{padding:6px 10px;text-align:left}table.team th{text-align:left;pad
 </style></head><body>
 <header class="band" style="padding-bottom:0"><div class="wrap">
   <div class="top">
-    <div>
+    <div class="brand"><img src="logo-gr.png" alt="Garde Républicaine" class="logo" width="64" height="64"><div>
       <h1><span class="lg">Rapport mensuel des centres de santé</span><span class="sm">Rapport mensuel · CSA-GR</span></h1>
       <p class="sub">Garde Républicaine — Bureau Santé · saisie partagée Plateau, Treichville, Yamoussoukro</p>
-    </div>
+    </div></div>
     <label class="m" for="mois" id="mlab">Mois du rapport<input type="month" id="mois"></label>
   </div>
   <div id="me" class="me"></div>
@@ -516,7 +520,7 @@ function renderAuth(){
    signup:`<h2>Créer un compte</h2><p class="sub">Après l’inscription, confirmez votre adresse avec le lien reçu par e-mail, puis connectez-vous : les agents de saisie peuvent saisir immédiatement.</p><label class="fld">Grade et nom<input id="an" autocomplete="name" required placeholder="ex. Adjudant KONÉ Awa"></label><label class="fld">Fonction<select id="af"><option value="saisie">Agent de saisie (infirmier major / infirmier)</option><option value="mc">Médecin-chef</option><option value="pha">Pharmacien chef GR</option><option value="chef">Chef Bureau Santé</option></select></label><label class="fld" id="acw">Centre<select id="ac">${CSAS.map(c=>`<option value="${c.k}">CSA ${c.n}</option>`).join('')}</select></label><label class="fld">Adresse e-mail<input id="ae" type="email" autocomplete="email" required></label><label class="fld">Mot de passe (8 caractères minimum)<input id="ap" type="password" data-pw autocomplete="new-password" minlength="8" required></label><label class="fld">Confirmer le mot de passe<input id="ap2" type="password" data-pw autocomplete="new-password" minlength="8" required></label><label class="show"><input type="checkbox" class="showpw"> Afficher les mots de passe</label><button class="btn">Créer mon compte</button><p class="links"><button type="button" class="lnk" data-m="login">J’ai déjà un compte</button></p>`,
    forgot:`<h2>Mot de passe oublié</h2><p class="sub">Vous recevrez un lien par e-mail pour choisir un nouveau mot de passe.</p><label class="fld">Adresse e-mail<input id="ae" type="email" autocomplete="email" required></label><button class="btn">Envoyer le lien</button><p class="links"><button type="button" class="lnk" data-m="login">Retour à la connexion</button></p>`,
    reset:`<h2>Nouveau mot de passe</h2><p class="sub">Choisissez votre nouveau mot de passe pour terminer la réinitialisation.</p><label class="fld">Nouveau mot de passe (8 caractères minimum)<input id="ap" type="password" data-pw autocomplete="new-password" minlength="8" required></label><label class="show"><input type="checkbox" class="showpw"> Afficher le mot de passe</label>${authNeedMfa?'<label class="fld">Code à 6 chiffres de votre application d’authentification<input id="mfa" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>':''}<button class="btn">Enregistrer</button>`};
-  $('#sheet').innerHTML=`<form class="auth" id="auth">${F[authMode]}<p class="${/^Compte créé|^Si un compte|^Mot de passe modifié|^E-mail de confirmation renvoyé/.test(authMsg)?'okmsg':'warn'}" id="amsg" role="status">${esc(authMsg)}</p></form>`;
+  $('#sheet').innerHTML=`<form class="auth" id="auth"><img src="logo-gr.png" alt="" class="alogo" width="96" height="96">${F[authMode]}<p class="${/^Compte créé|^Si un compte|^Mot de passe modifié|^E-mail de confirmation renvoyé/.test(authMsg)?'okmsg':'warn'}" id="amsg" role="status">${esc(authMsg)}</p></form>`;
   {const ae=$('#ae');if(ae&&authMode==='login'&&lastEmail)ae.value=lastEmail;const rs=$('#aresend');if(rs)rs.hidden=!(authMode==='login'&&/^Compte créé|non confirmée|^E-mail de confirmation renvoyé/.test(authMsg))}
 }
 function authErr(e){const m=(e&&e.message)||'';
@@ -715,7 +719,8 @@ function loadDocx(){if(window.docx)return Promise.resolve(window.docx);if(dxP)re
 async function exportDocx(){
   const msg=$('#expmsg');msg.textContent='Préparation du document…';
   let X;try{X=await loadDocx()}catch(e){msg.textContent='Impossible de charger le générateur Word. Vérifiez la connexion puis réessayez.';return}
-  const{Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,AlignmentType,ShadingType,PageOrientation,BorderStyle}=X;
+  const{Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,AlignmentType,ShadingType,PageOrientation,BorderStyle,ImageRun}=X;
+  let logo=null;try{const r=await fetch('logo-gr.png');if(r.ok)logo=new Uint8Array(await r.arrayBuffer())}catch(e){}
   const F='Arial',W=15398,ml=moisLabel(mois),f=facts(),R=reads(f),P=cols(POP);
   const p=(t,o={})=>new Paragraph({alignment:o.al,spacing:{before:o.b??0,after:o.a??80},keepNext:o.kn,children:[new TextRun({text:t,font:F,size:o.s||20,bold:o.bo,italics:o.it,underline:o.u?{}:undefined})]});
   const cell=(t,o={})=>new TableCell({columnSpan:o.span,width:{size:o.w,type:WidthType.DXA},shading:o.h?{type:ShadingType.CLEAR,color:'auto',fill:'E7E4DF'}:undefined,children:String(t??'').split('\n').map(line=>new Paragraph({alignment:o.left?AlignmentType.LEFT:AlignmentType.CENTER,children:[new TextRun({text:line,font:F,size:o.s||16,bold:o.b||o.h})]}))});
@@ -731,6 +736,7 @@ async function exportDocx(){
   const cap=(n,t)=>p(`Tableau ${n} : ${t}`,{bo:true,s:20,b:240,a:100,kn:true});
   const lect=t=>p('Analyse : '+t,{it:true,s:18,b:80,a:60});
   const kids=[];
+  if(logo&&ImageRun)kids.push(new Paragraph({alignment:AlignmentType.CENTER,spacing:{after:60},children:[new ImageRun({type:'png',data:logo,transformation:{width:72,height:72},altText:{title:'Garde Républicaine',description:'Insigne de la Garde Républicaine',name:'logo-gr'}})]}));
   ['REPUBLIQUE DE CÔTE D’IVOIRE','GARDE REPUBLICAINE','BUREAU SANTE','No :            / GR/EM/BS'].forEach(t=>kids.push(p(t,{al:AlignmentType.CENTER,s:18,a:20})));
   kids.push(p('RAPPORT D’ACTIVITES DES CENTRES DE SANTE DE LA GARDE REPUBLICAINE',{al:AlignmentType.CENTER,bo:true,s:30,b:360,a:80}));
   kids.push(p(ml,{al:AlignmentType.CENTER,bo:true,s:24,a:240}));
