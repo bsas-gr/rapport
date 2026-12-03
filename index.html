@@ -713,11 +713,153 @@ async function synthClick(b){
   if(error){if(msg)msg.textContent=errMsg(error);b.disabled=false}else fetchMonth();
 }
 
+/* ---------- export Word au format du canevas GR (modele-rapport.docx) ---------- */
+const RM_Z2 = n => (n < 10 ? '0' : '') + n;
+const RM_CS = ['PLATEAU', 'TREICH', 'YAKRO'];
+const RM_POP = ['off', 'soff', 'mdr', 'edt', 'gend', 'adh', 'adf', 'ade', 'cih', 'cif', 'cie'];
+const RM_UNITS = ['g1o', 'g1s', 'g1m', 's1o', 's1s', 's1m', 'g2o', 'g2s', 'g2m'];
+const RM_VIH = ['dmh', 'dmf', 'dch', 'dcf', 'rmhn', 'rmhp', 'rmfn', 'rmfp', 'rchn', 'rchp', 'rcfn', 'rcfp', 'fa', 'cv', 'dc'];
+const RM_DENT = ['off', 'soff', 'mdr', 'adh', 'adf', 'nadh', 'nadf', 'amal', 'cvi', 'comp', 'endo', 'extr', 'decap', 'aut'];
+const RM_T2 = [['palu', 'le', 'paludisme'], ['grip', 'la', 'grippe'], ['bron', 'les', 'pneumopathies'], ['iu', 'les', 'infections urinaires'], ['ist', 'les', 'MST/IST'], ['vih', 'le', 'VIH'], ['inf', 'les', 'autres affections infectieuses'], ['hta', 'l’', 'HTA'], ['diab', 'le', 'diabète'], ['cva', 'les', 'autres affections cardio-vasculaires'], ['ugd', 'les', 'UGD'], ['ge', 'les', 'gastro-entérites'], ['dig', 'les', 'autres affections digestives'], ['derm', 'les', 'affections dermatologiques'], ['psy', 'les', 'affections psychiatriques et neurologiques'], ['trau', 'les', 'traumatismes'], ['cdl', 'les', 'pathologies cervico-dorso-lombaires'], ['orl', 'les', 'affections ORL'], ['oph', 'les', 'affections ophtalmologiques'], ['neu', 'les', 'affections néphro-urologiques'], ['app', 'les', 'appendicites'], ['her', 'les', 'hernies'], ['nch', 'les', 'cas de neurochirurgie'], ['chi', 'les', 'autres affections chirurgicales'], ['aut', 'les', 'autres pathologies']];
+const RM_T8 = [['neuro', 'neurologiques'], ['psy', 'psychiatriques'], ['cardio', 'cardiologiques'], ['pleuro', 'pleuro-pulmonaires'], ['dig', 'digestives'], ['hep', 'hépato-biliaires'], ['nephro', 'néphrologiques'], ['uro', 'urologiques'], ['trauma', 'traumatologiques'], ['rhum', 'rhumatologiques'], ['derm', 'dermatologiques'], ['orl', 'ORL'], ['oph', 'ophtalmologiques']];
+const RM_EVC = [['couv', 'Couverture médicale'], ['form', 'Formation'], ['epu', 'EPU'], ['acm', 'ACM'], ['vapt', 'Visite d’aptitude']];
+const RM_PHA = ['appro', 'recep', 'distrib', 'disp', 'classes', 'pv', 'donnees', 'autres'];
+const RM_MOIS = ['JANVIER', 'FÉVRIER', 'MARS', 'AVRIL', 'MAI', 'JUIN', 'JUILLET', 'AOÛT', 'SEPTEMBRE', 'OCTOBRE', 'NOVEMBRE', 'DÉCEMBRE'];
+const RM_CSA_NOM = { PLATEAU: 'Plateau', TREICH: 'Treichville', YAKRO: 'Yamoussoukro' };
+
+/* get(c, chemin) renvoie la valeur saisie (nombre, texte ou liste) ; mois au format AAAA-MM ; jour = Date de l'export */
+function rmValeurs(get, mois, jour) {
+  const n = (c, ...p) => { const v = get(c, p); return typeof v === 'number' && isFinite(v) ? v : 0; };
+  const S = (arr) => arr.reduce((a, b) => a + b, 0);
+  const V = {}, put = (k, v) => { V[k] = typeof v === 'number' ? RM_Z2(v) : (v == null ? '' : String(v)); };
+  const [y, mm] = mois.split('-'); const M = RM_MOIS[+mm - 1];
+  V.mois = `${M} ${y}`; V.dmois = (/^[AEIOUÉ]/.test(M) ? 'D’' : 'DE ') + `${M} ${y}`;
+  const ml = M.toLowerCase(), dml = (/^[aeioué]/.test(ml) ? 'd’' : 'de ') + `${ml} ${y}`;
+  const MO = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+  V.date = `${RM_Z2(jour.getDate())} ${MO[jour.getMonth()]} ${jour.getFullYear()}`;
+
+  // Tableau 1
+  const t1 = {};
+  for (const rk of ['cd', 'cm', 'rpm', 'rpp', 'obs', 'hosp', 'evasan']) {
+    t1[rk] = {};
+    for (const c of RM_CS) {
+      const row = RM_POP.map(k => n(c, 't1', rk, k)); t1[rk][c] = S(row);
+      row.forEach((v, i) => put(`t1.${rk}.${c}.${i}`, v)); put(`t1.${rk}.${c}.eff`, S(row));
+    }
+  }
+  const cd = t1.cd.TREICH + t1.cd.YAKRO;   // pas de cabinet dentaire au CSA du Plateau
+  put('t1.cd.tot', cd);
+  const tot1 = rk => S(RM_CS.map(c => t1[rk][c]));
+  ['cm', 'obs', 'hosp', 'evasan'].forEach(rk => put(`t1.${rk}.tot`, tot1(rk)));
+  const rep = tot1('rpm') + tot1('rpp'); put('t1.rep.tot', rep);
+  // Tableau 2
+  const t2 = [];
+  for (const [k, art, nom] of RM_T2) {
+    const cats = RM_POP.map(p => S(RM_CS.map(c => n(c, 't2', k, p))));
+    cats.forEach((v, i) => put(`t2.${k}.c${i}`, v));
+    RM_CS.forEach(c => put(`t2.${k}.${c}`, S(RM_POP.map(p => n(c, 't2', k, p)))));
+    put(`t2.${k}.tot`, S(cats)); t2.push({ art, nom, t: S(cats) });
+  }
+  // Tableau 3
+  let dec = 0;
+  for (const k of ['med', 'chir', 'trau']) RM_UNITS.forEach((u, i) => { const v = S(RM_CS.map(c => n(c, 't3', k, u))); dec += v; put(`t3.${k}.${i}`, v); });
+  // Tableau 4
+  const act = [];
+  for (const [k, lab] of RM_EVC) for (const c of RM_CS) {
+    const L = (get(c, ['t4', k]) || []).filter(e => e && (e.i || e.c));
+    L.forEach(e => act.push({ lab, c, i: (e.i || '').trim() }));
+    put(`t4.${k}.${c}.i`, L.length ? L.map(e => e.i || '-').join('\n') : '-');
+    const uniq = a => [...new Set(a.map(v => (v || '').trim()).filter(Boolean))];
+    put(`t4.${k}.${c}.d`, uniq(L.map(e => e.d)).join('\n') || '-');
+    put(`t4.${k}.${c}.c`, uniq(L.map(e => e.c)).join('\n') || '-');
+  }
+  // Tableau 5
+  const t5 = {}; for (const c of RM_CS) { t5[c] = RM_VIH.map(k => n(c, 't5', 'v', k)); t5[c].forEach((v, i) => put(`t5.${c}.${i}`, v)); }
+  const t5t = RM_VIH.map((_, i) => S(RM_CS.map(c => t5[c][i]))); t5t.forEach((v, i) => put(`t5.TOT.${i}`, v));
+  // Tableau 6 : Abidjan = Plateau + Treichville
+  const site = { AB: ['PLATEAU', 'TREICH'], YA: ['YAKRO'] }, t6t = RM_DENT.map(() => 0), cons = { AB: 0, YA: 0 };
+  for (const s of ['AB', 'YA']) for (const r of ['mil', 'civ']) RM_DENT.forEach((k, i) => {
+    const v = S(site[s].map(c => n(c, 't6', r, k))); put(`t6.${s}.${r}.${i}`, v); t6t[i] += v; if (i < 7) cons[s] += v;
+  });
+  t6t.forEach((v, i) => put(`t6.TOT.${i}`, v));
+  // Tableau 7 (saisie commune du Pharmacien chef GR)
+  let pha = false;
+  for (const k of RM_PHA) for (const f of ['com', 'obs']) { const v = get('GR', ['t7', k, f]) || ''; if (String(v).trim()) pha = true; put(`t7.${k}.${f}`, v); }
+  // Tableau 8
+  const t8c = RM_UNITS.map(() => 0), t8r = [];
+  for (const [k, nom] of RM_T8) {
+    const row = RM_UNITS.map(u => S(RM_CS.map(c => n(c, 't8', k, u))));
+    row.forEach((v, i) => { put(`t8.${k}.${i}`, v); t8c[i] += v; }); put(`t8.${k}.tot`, S(row)); t8r.push({ nom, t: S(row) });
+  }
+  t8c.forEach((v, i) => put(`t8.TOT.${i}`, v)); const gm = S(t8c); put('t8.TOT.tot', gm);
+
+  // ---------- Analyses (** = gras) ----------
+  const A = {}, et = L => L.length > 1 ? L.slice(0, -1).join(', ') + ' et ' + L[L.length - 1] : (L[0] || '');
+  const de = a => ({ le: 'du ', la: 'de la ', les: 'des ', 'l’': 'de l’' })[a] || 'de ';
+  const sp = a => a.endsWith('’') ? a : a + ' ';
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  A[1] = `Un total de **${tot1('cm')} consultations médicales** et de **${cd} consultations dentaires** a été enregistré sur l’ensemble des centres de la Garde Républicaine. Il a été prescrit **${rep} repos médicaux**. Nous avons réalisé **${tot1('obs')} mises en observation** et ${tot1('hosp') ? `**${RM_Z2(tot1('hosp'))} hospitalisation${tot1('hosp') > 1 ? 's' : ''}**` : '**aucune hospitalisation**'}. ` + (tot1('evasan') ? `Les évacuations sanitaires (EVASAN) ont atteint le nombre de **${RM_Z2(tot1('evasan'))}**.` : 'Aucune évacuation sanitaire (EVASAN) n’a été enregistrée.');
+  const top = t2.filter(x => x.t > 0).sort((a, b) => b.t - a.t).slice(0, 4);
+  A[2] = top.length ? `${cap(sp(top[0].art))}**${top[0].nom}**, avec **${top[0].t} cas**, reste la pathologie la plus fréquente dans nos centres` + (top.length > 1 ? `, suivie ${et(top.slice(1).map(x => de(x.art) + `**${x.nom} (${x.t} cas)**`))}.` : '.') : 'Aucune pathologie n’a été déclarée au cours du mois.';
+  A[3] = dec ? `**${RM_Z2(dec)} décès** ${dec > 1 ? 'ont été déplorés' : 'a été déploré'} au sein du personnel de l’unité au cours du mois ${dml}.` : `Aucun **décès** n’a été déploré au sein du personnel de l’unité au cours du mois ${dml}.`;
+  const grp = []; for (const x of act) { const k = x.lab + '|' + x.i.toUpperCase(); let g = grp.find(y => y.k === k); if (!g) grp.push(g = { k, lab: x.lab, i: x.i, cs: [] }); if (!g.cs.includes(RM_CSA_NOM[x.c])) g.cs.push(RM_CSA_NOM[x.c]); }
+  const cour = s_ => s_.length > 70 ? s_.slice(0, 67) + '…' : s_;
+  A[4] = grp.length ? `Le mois a été marqué par **${RM_Z2(grp.length)} activité${grp.length > 1 ? 's' : ''} ponctuelle${grp.length > 1 ? 's' : ''}** : ` + grp.slice(0, 3).map(g => `« ${cour(g.i)} » (${et(g.cs)})`).join(' ; ') + (grp.length > 3 ? ' ; le détail figure au tableau 4.' : '.') : 'Aucune activité ponctuelle n’a été déclarée au cours du mois.';
+  const dep = S(t5t.slice(0, 4)), pos = t5t[5] + t5t[7] + t5t[9] + t5t[11];
+  A[5] = `Sur **${dep} dépistages** réalisés (${t5t[0] + t5t[1]} militaires et ${t5t[2] + t5t[3]} civils), ` + (pos ? `**${RM_Z2(pos)} cas de séropositivité** ${pos > 1 ? 'ont été diagnostiqués' : 'a été diagnostiqué'}` : '**aucun cas de séropositivité** n’a été diagnostiqué') + `. La file active globale s’élève à **${t5t[12]} patients**, avec **${RM_Z2(t5t[13])} charges virales** réalisées ce mois-ci. ` + (t5t[14] ? (t5t[14] > 1 ? `**${RM_Z2(t5t[14])} décès liés au VIH** ont été notifiés.` : `**01 décès lié au VIH** a été notifié.`) : 'Aucun décès lié au VIH n’a été notifié.');
+  const dc = cons.AB + cons.YA, ou = !cons.AB && cons.YA ? ', assurée uniquement à Yamoussoukro,' : (cons.AB && !cons.YA ? ', assurée uniquement à Abidjan,' : '');
+  A[6] = dc ? `L’activité bucco-dentaire${ou} totalise **${dc} consultations**. Les soins sont dominés par les **extractions dentaires (${t6t[11]} cas)**, alors que les soins conservateurs (amalgames et composites) totalisent **${t6t[7] + t6t[9]} actes**.` : 'Aucune consultation dentaire n’a été enregistrée au cours du mois.';
+  A[7] = pha ? 'Le volet pharmacie, commun aux trois CSA, est renseigné par le **Pharmacien chef GR**. L’approvisionnement, la réception et le stockage, la distribution, la dispensation et la pharmacovigilance sont détaillés au **tableau 7**.' : 'Le volet pharmacie n’a pas été renseigné pour ce mois.';
+  if (gm) {
+    const g1 = S(t8c.slice(0, 3)), s1 = S(t8c.slice(3, 6)), g2 = S(t8c.slice(6, 9));
+    const off = t8c[0] + t8c[3] + t8c[6], sof = t8c[1] + t8c[4] + t8c[7], mdr = t8c[2] + t8c[5] + t8c[8];
+    const pos8 = sof === gm ? ', tous **sous-officiers**,' : off === gm ? ', tous **officiers**,' : mdr === gm ? ', tous **militaires du rang**,' : ` (${off} OFF, ${sof} S/OFF, ${mdr} MDR)`;
+    const tp = t8r.filter(x => x.t).sort((a, b) => b.t - a.t).slice(0, 2);
+    A[8] = `Un total de **${RM_Z2(gm)} patients**${pos8} a été recensé : ${RM_Z2(g1)} au Groupement 1, ${RM_Z2(s1)} au Sous-groupement 1 et ${RM_Z2(g2)} au Groupement 2. ` + (tp.length > 1 ? `Dominent les affections **${tp[0].nom} (${RM_Z2(tp[0].t)} cas)** et **${tp[1].nom} (${RM_Z2(tp[1].t)} cas)**.` : `Les affections sont d’ordre **${tp[0].nom}**.`);
+  } else A[8] = 'Aucun grand malade n’a été recensé au cours du mois.';
+  return { V, A };
+}
+
+const rmEsc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+/* Remplit document.xml / footer1.xml du modèle */
+function rmRemplirXml(xml, V, A) {
+  // analyses : un jeton par paragraphe, à éclater en segments normal / gras
+  xml = xml.replace(/<w:r>(<w:rPr\/>|<w:rPr>(?:(?!<\/w:rPr>)[\s\S])*<\/w:rPr>)?<w:t[^>]*>\{\{ana\.(\d)\}\}<\/w:t><\/w:r>/g, (m, rpr, i) => {
+    rpr = (!rpr || rpr === '<w:rPr/>') ? '<w:rPr></w:rPr>' : rpr;
+    const bold = rpr.includes('<w:rFonts') ? rpr.replace(/(<w:rFonts[^>]*\/>)/, '$1<w:b/><w:bCs/>') : rpr.replace('<w:rPr>', '<w:rPr><w:b/><w:bCs/>');
+    return String(A[i] || '').split('**').map((seg, k) => seg ? `<w:r>${k % 2 ? bold : rpr}<w:t xml:space="preserve">${rmEsc(seg)}</w:t></w:r>` : '').join('');
+  });
+  // valeurs : texte sur plusieurs lignes -> sauts de ligne
+  return xml.replace(/\{\{([\w.]+)\}\}/g, (m, k) => rmEsc(V[k] ?? '').split('\n').join('</w:t><w:br/><w:t xml:space="preserve">'));
+}
+async function rmConstruireDocx(JSZip, modele, V, A) {
+  const zip = await JSZip.loadAsync(modele, { checkCRC32: false });
+  for (const f of ['word/document.xml', 'word/footer1.xml']) {
+    const e = zip.file(f); if (!e) continue;
+    zip.file(f, rmRemplirXml(await e.async('string'), V, A));
+  }
+  return zip;
+}
+
+let zpP=null;
+function loadJSZip(){if(window.JSZip)return Promise.resolve(window.JSZip);if(zpP)return zpP;zpP=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';s.onload=()=>window.JSZip?ok(window.JSZip):ko(new Error('jszip'));s.onerror=()=>{zpP=null;ko(new Error('load'))};document.head.appendChild(s)});return zpP}
+/* Rapport Word au format du canevas GR : remplit modele-rapport.docx ; en cas d'échec, export simplifié ci-dessous */
+async function exportModele(msg){
+  const Z=await loadJSZip();
+  const r=await fetch('modele-rapport.docx',{cache:'no-cache'});if(!r.ok)throw new Error('modele');
+  const {V,A}=rmValeurs((c,p)=>val(c,p),mois,new Date());
+  const zip=await rmConstruireDocx(Z,await r.arrayBuffer(),V,A);
+  const blob=await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',compression:'DEFLATE'});
+  msg.textContent='Document prêt — confirmez le téléchargement.';
+  const res=await dl.save({filename:`Rapport_CSA_GR_${mois}.docx`,data:blob});
+  msg.textContent=res.status==='delivered'?'Document envoyé.':'Rapport téléchargé.';
+}
 /* ---------- export Word ---------- */
 let dxP=null;
 function loadDocx(){if(window.docx)return Promise.resolve(window.docx);if(dxP)return dxP;dxP=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/docx@9.5.1/dist/index.iife.js';s.onload=()=>window.docx?ok(window.docx):ko(new Error('docx'));s.onerror=()=>{dxP=null;ko(new Error('load'))};document.head.appendChild(s)});return dxP}
 async function exportDocx(){
   const msg=$('#expmsg');msg.textContent='Préparation du document…';
+  try{await exportModele(msg);return}catch(e){if(e&&e.code==='declined'){msg.textContent='Téléchargement annulé.';return}console.warn('Modèle Word indisponible, export simplifié :',e)}
   let X;try{X=await loadDocx()}catch(e){msg.textContent='Impossible de charger le générateur Word. Vérifiez la connexion puis réessayez.';return}
   const{Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,AlignmentType,ShadingType,PageOrientation,BorderStyle,ImageRun}=X;
   let logo=null;try{const r=await fetch('logo-gr.png');if(r.ok)logo=new Uint8Array(await r.arrayBuffer())}catch(e){}
